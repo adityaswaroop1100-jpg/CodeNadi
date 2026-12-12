@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / Frontend / Sample App
+node_modules/
+dist/
+build/
+.next/
+
+# Env & local workspaces
+.env
+.codenadi_clones/
+.DS_Store

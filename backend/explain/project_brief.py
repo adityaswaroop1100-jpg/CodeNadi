@@ -1,0 +1,606 @@
+"""Static project understanding & pitch brief generator (zero code execution)."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+from backend.explain.sanitizer import sanitize_for_llm
+
+_PACKAGE_ROLES: dict[str, str] = {
+    "@supabase/supabase-js": "Stores application data and handles user authentication in Supabase.",
+    "@supabase/ssr": "Manages server-side Supabase sessions in Next.js.",
+    "react-router-dom": "Handles multi-page navigation and URL routing.",
+    "react-router": "Handles multi-page navigation and URL routing.",
+    "tailwindcss": "Styles the responsive interface and layout.",
+    "lucide-react": "Provides UI icons across buttons and navigation.",
+    "framer-motion": "Adds smooth UI transitions and animations.",
+    "recharts": "Renders interactive charts and data visualizations.",
+    "katex": "Formats mathematical equations and formulas.",
+    "zustand": "Manages shared client-side application state.",
+    "@reduxjs/toolkit": "Manages global application state.",
+    "@tanstack/react-query": "Fetches, caches, and syncs server data.",
+    "zod": "Validates form inputs and API payloads.",
+    "react-hook-form": "Manages form state, validation, and submissions.",
+    "vitest": "Runs automated unit and component tests.",
+    "@playwright/test": "Runs end-to-end browser verification tests.",
+}
+
+_ICON_ONLY_RE = re.compile(r"^[\s✕✖×✓✔→←↑↓☰•·+=\-*/|<>()\[\]{}…!?.,:;]+$")
+_GENERIC_CONTROL_RE = re.compile(r"^(?:button|form|div|span|a|input|select)(?:\s*\([^)]*\))?$", re.I)
+_BOILERPLATE_README_RE = re.compile(
+    r"(?:minimal setup to get react working in vite|create-react-app|create next app|getting started|npm run dev|yarn dev|pnpm dev|expanding the eslint)",
+    re.I,
+)
+_NOISY_MOD_NAMES = {"build", "dist", "index", "main", "app", "root", "layout", "wrapper"}
+_EMOJI_STRIP_RE = re.compile(r"[\U00010000-\U0010ffff\u2460-\u27bf\u2300-\u23ff\ufe0f]+")
+
+
+def _strip_emojis_and_urls(text: str) -> str:
+    text = re.sub(r"https?://\S+", "", text)
+    text = _EMOJI_STRIP_RE.sub("", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
+def _format_action_label(label: str) -> str:
+    cleaned = _strip_emojis_and_urls(_clean_ui_label(label))
+    if cleaned.isupper() and len(cleaned) > 2:
+        cleaned = cleaned.title()
+    return cleaned.strip(" -–—:•")
+
+
+@dataclass
+class ModuleSummary:
+    """Plain-English summary of a page or major UI module."""
+
+    name: str
+    file_path: str
+    role: str
+    sample_actions: list[str] = field(default_factory=list)
+
+
+@dataclass
+class TechHighlight:
+    """What a detected framework, library, or table is used for."""
+
+    name: str
+    purpose: str
+
+
+@dataclass
+class PitchSections:
+    """Structured multi-part hackathon pitch tailored to the repository."""
+
+    hook: str
+    solution: str
+    architecture: str
+    proof: str
+
+
+@dataclass
+class ProjectBrief:
+    """Comprehensive, plain-English project understanding and pitch."""
+
+    project_name: str
+    tagline: str
+    what_it_does: str
+    how_it_works: str
+    pages_and_modules: list[ModuleSummary] = field(default_factory=list)
+    tech_highlights: list[TechHighlight] = field(default_factory=list)
+    key_capabilities: list[str] = field(default_factory=list)
+    pitch_sections: PitchSections = field(
+        default_factory=lambda: PitchSections(hook="", solution="", architecture="", proof="")
+    )
+    full_pitch: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _humanize_identifier(name: str) -> str:
+    base = re.sub(r"\.(tsx|ts|jsx|js)$", "", name.strip())
+    base = re.sub(r"(Page|View|Screen|Component|Modal|Panel)$", "", base)
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", base)
+    spaced = re.sub(r"[-_]+", " ", spaced).strip()
+    return spaced or name
+
+
+def _is_meaningful_label(label: str) -> bool:
+    cleaned = re.sub(r"\s*\(onClick\)|\s*\(onSubmit\)", "", label or "", flags=re.I).strip()
+    if len(cleaned) < 3 or len(cleaned) > 48:
+        return False
+    if _ICON_ONLY_RE.match(cleaned):
+        return False
+    if _GENERIC_CONTROL_RE.match(cleaned):
+        return False
+    if re.match(r"^(?:interactive\s+)?\w*button$", cleaned, re.I):
+        return False
+    return bool(re.search(r"[A-Za-z0-9]{2,}", cleaned))
+
+
+def _clean_ui_label(label: str) -> str:
+    return re.sub(r"\s*\(onClick\)|\s*\(onSubmit\)", "", label or "", flags=re.I).strip()
+
+
+def _find_best_file(repo_dir: Path, names: tuple[str, ...]) -> Path | None:
+    candidates: list[tuple[int, Path]] = []
+    for p in repo_dir.rglob("*"):
+        if not p.is_file():
+            continue
+        parts = p.relative_to(repo_dir).parts
+        if any(seg in {"node_modules", ".git", "dist", "build", ".next"} for seg in parts):
+            continue
+        if p.name.lower() in names:
+            candidates.append((len(parts), p))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item[0], str(item[1])))
+    return candidates[0][1]
+
+
+def _extract_html_meta(repo_dir: Path) -> tuple[str, str]:
+    """Extract <title> and meta description from index.html if meaningful."""
+    idx = _find_best_file(repo_dir, ("index.html",))
+    if not idx:
+        return "", ""
+    try:
+        raw = sanitize_for_llm(idx.read_text(encoding="utf-8", errors="ignore")[:32768])
+    except OSError:
+        return "", ""
+    title_m = re.search(r"<title>([^<]{2,120})</title>", raw, re.I)
+    desc_m = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']{8,240})["\']', raw, re.I)
+    title = title_m.group(1).strip() if title_m else ""
+    if title.lower() in {"vite + react + ts", "vite + react", "react app", "create next app", "document"}:
+        title = ""
+    desc = desc_m.group(1).strip() if desc_m else ""
+    return title, desc
+
+
+def _extract_readme_info(repo_dir: Path) -> tuple[str, list[str], list[str]]:
+    """Extract sanitized title, prose paragraphs, and feature bullets from README.md."""
+    readme_path = _find_best_file(repo_dir, ("readme.md", "readme.txt", "readme"))
+    if not readme_path:
+        return "", [], []
+
+    try:
+        raw = readme_path.read_text(encoding="utf-8", errors="ignore")[:65536]
+    except OSError:
+        return "", [], []
+
+    cleaned = sanitize_for_llm(raw)
+    title = ""
+    paragraphs: list[str] = []
+    bullets: list[str] = []
+    buf: list[str] = []
+    in_code_block = False
+
+    def flush_buf() -> None:
+        if buf:
+            para = " ".join(buf).strip()
+            para = re.sub(r"^>+\s*", "", para)
+            para = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", para)
+            para = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", para)
+            para = re.sub(r"\*\*|__|[*`]+", "", para)
+            para = re.sub(r"Live Demo[^:]*:\s*", "", para, flags=re.I)
+            para = _strip_emojis_and_urls(para)
+            para = para.strip(" >-|:")
+            if len(para) >= 30 and not para.startswith("<") and not _BOILERPLATE_README_RE.search(para):
+                paragraphs.append(para)
+            buf.clear()
+
+    for line in cleaned.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code_block = not in_code_block
+            flush_buf()
+            continue
+        if in_code_block:
+            continue
+        if stripped.startswith("# "):
+            flush_buf()
+            if not title:
+                t = re.sub(r"[#*_`]+", "", stripped[2:]).strip()
+                if not _BOILERPLATE_README_RE.search(t):
+                    title = t
+            continue
+        if stripped.startswith("#"):
+            flush_buf()
+            continue
+        if not stripped:
+            flush_buf()
+            continue
+        if stripped.startswith(">"):
+            stripped = stripped.lstrip("> ").strip()
+            if not stripped:
+                flush_buf()
+                continue
+        if stripped.startswith(("- ", "* ")) and len(stripped) > 6:
+            flush_buf()
+            b = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", stripped[2:])
+            b = re.sub(r"\*\*|__|[*`]+", "", b)
+            b = _strip_emojis_and_urls(b)
+            if (
+                len(b) >= 12
+                and not b.lower().startswith(("npm ", "git ", "cd ", "http", "live demo"))
+                and not _BOILERPLATE_README_RE.search(b)
+            ):
+                bullets.append(b)
+            continue
+        if stripped.startswith(("![", "[![", "<img", "<div", "<p", "<a ")) or stripped.lower().startswith("live demo"):
+            continue
+        buf.append(stripped)
+
+    flush_buf()
+    return title, paragraphs[:3], bullets[:6]
+
+
+def _extract_package_info(repo_dir: Path) -> tuple[str, str, dict[str, str]]:
+    pkg_path = _find_best_file(repo_dir, ("package.json",))
+    if not pkg_path:
+        return "", "", {}
+    try:
+        data = json.loads(pkg_path.read_text(encoding="utf-8", errors="ignore"))
+    except (OSError, json.JSONDecodeError):
+        return "", "", {}
+
+    name = str(data.get("name") or "").strip()
+    desc = sanitize_for_llm(str(data.get("description") or "").strip())
+    deps: dict[str, str] = {}
+    for key in ("dependencies", "devDependencies"):
+        section = data.get(key)
+        if isinstance(section, dict):
+            for k, v in section.items():
+                deps[str(k)] = str(v)
+    return name, desc, deps
+
+
+def _summarize_function_action(fn_name: str) -> str:
+    if fn_name.startswith("set") and len(fn_name) > 3 and fn_name[3].isupper():
+        target = _humanize_identifier(fn_name[3:]).lower()
+        return f"updates {target}"
+    short = fn_name.split(".")[-1]
+    return f"runs {_humanize_identifier(short).lower()}"
+
+
+def _infer_project_purpose(
+    project_name: str,
+    modules: list[ModuleSummary],
+    actions: list[str],
+    tables: list[str],
+    routes: list[str],
+) -> str:
+    """Synthesize a plain-English explanation of what the app does from code signals."""
+    corpus = " ".join(
+        [project_name, *(m.name for m in modules), *actions, *tables, *routes]
+    ).lower()
+
+    themes: list[str] = []
+    if any(k in corpus for k in ("lesson", "course", "quiz", "problem", "study", "learn", "flashcard", "diagnosis", "practice", "student")):
+        themes.append("an interactive learning and practice platform")
+    elif any(k in corpus for k in ("note", "todo", "task", "board", "kanban", "journal")):
+        themes.append("a personal productivity and note-taking workspace")
+    elif any(k in corpus for k in ("cart", "product", "checkout", "order", "shop", "store")):
+        themes.append("an online storefront and order management app")
+    elif any(k in corpus for k in ("game", "play", "score", "leaderboard", "clash", "visual", "algorithm", "sort", "graph")):
+        themes.append("an interactive visualization and challenge app")
+    elif any(k in corpus for k in ("dashboard", "analytics", "report", "chart", "admin")):
+        themes.append("an interactive web dashboard and management tool")
+    else:
+        themes.append("an interactive web application")
+
+    role = themes[0]
+    mod_names = [m.name for m in modules[:4] if m.name.lower() not in _NOISY_MOD_NAMES]
+    clean_actions = [_format_action_label(a) for a in actions if _format_action_label(a)]
+    action_str = ", ".join(clean_actions[:4])
+
+    sentence1 = f"{project_name} is {role}."
+    if mod_names and action_str:
+        sentence2 = (
+            f"It brings together {', '.join(mod_names)} and includes interactive controls for {action_str}."
+        )
+    elif mod_names:
+        sentence2 = f"It organizes the user experience around {', '.join(mod_names)}."
+    elif action_str:
+        sentence2 = f"Its interface provides interactive controls including {action_str}."
+    else:
+        sentence2 = "Its interface provides interactive controls directly in the browser."
+
+    if tables:
+        sentence3 = f"User data is persisted and queried in database table(s): {', '.join(tables)}."
+    else:
+        sentence3 = "All interactions run live in browser state without requiring an external database."
+
+    return f"{sentence1} {sentence2} {sentence3}"
+
+
+def build_project_brief(
+    repo_dir: Path | None,
+    repo_url: str,
+    languages: list[str],
+    frameworks: list[str],
+    graph_result: Any | None,
+    findings: list[Any] | None = None,
+    pulse_verified: int = 0,
+    pulse_traced: int = 0,
+) -> ProjectBrief:
+    """Analyze repository docs, metadata, and parsed graph to explain the project clearly."""
+    repo_slug = repo_url.rstrip("/").split("/")[-1].removesuffix(".git") or "This Project"
+    readme_title, readme_paras, readme_bullets = (
+        _extract_readme_info(repo_dir) if repo_dir and repo_dir.exists() else ("", [], [])
+    )
+    html_title, html_desc = (
+        _extract_html_meta(repo_dir) if repo_dir and repo_dir.exists() else ("", "")
+    )
+    pkg_name, pkg_desc, deps = (
+        _extract_package_info(repo_dir) if repo_dir and repo_dir.exists() else ("", "", {})
+    )
+
+    project_name = _strip_emojis_and_urls(
+        readme_title
+        or html_title
+        or (
+            _humanize_identifier(pkg_name)
+            if pkg_name and pkg_name.lower() not in {"frontend", "web", "app", "client", "vite-react-typescript-starter"}
+            else repo_slug
+        )
+    ) or repo_slug
+
+    nodes = list(getattr(graph_result, "nodes", []) or [])
+    features = list(getattr(graph_result, "features", []) or [])
+
+    route_nodes = [n for n in nodes if n.get("node_type") in {"route", "api_route"}]
+    route_labels = [str(n.get("label", "")) for n in route_nodes if n.get("label")]
+    component_nodes = [n for n in nodes if n.get("node_type") == "component"]
+    table_nodes = [n for n in nodes if n.get("node_type") == "table"]
+    table_names = sorted({str(t.get("label", "")) for t in table_nodes if t.get("label")})
+
+    by_component: dict[str, list[Any]] = {}
+    for feat in features:
+        comp = getattr(feat, "component_name", "") or "App"
+        by_component.setdefault(comp, []).append(feat)
+
+    page_components = [
+        n
+        for n in component_nodes
+        if re.search(r"(Page|View|Screen|Dashboard|Home|Login|Admin|Lesson|Course|Editor|Quiz|Arena)$", str(n.get("label", "")))
+    ]
+    if not page_components:
+        page_components = component_nodes[:6]
+
+    pages_and_modules: list[ModuleSummary] = []
+    seen_mods: set[str] = set()
+    for comp_node in page_components:
+        comp_name = str(comp_node.get("label", ""))
+        if not comp_name or comp_name in seen_mods:
+            continue
+        seen_mods.add(comp_name)
+        comp_feats = by_component.get(comp_name, [])
+        traced_feats = [f for f in comp_feats if getattr(f, "evidence_label", "") != "Guess"]
+        sample_pool = traced_feats or comp_feats
+
+        actions: list[str] = []
+        for f in sample_pool:
+            lbl = _clean_ui_label(getattr(f, "ui_label", ""))
+            if _is_meaningful_label(lbl) and lbl not in actions:
+                actions.append(lbl)
+            if len(actions) >= 4:
+                break
+
+        tables_in_mod = sorted(
+            {t.get("table", "") for f in comp_feats for t in (getattr(f, "tables_touched", []) or []) if t.get("table")}
+        )
+        fn_names = [
+            fn.get("name", "")
+            for f in traced_feats
+            for fn in (getattr(f, "functions_called", []) or [])
+            if fn.get("name")
+        ]
+        human_name = _humanize_identifier(comp_name)
+        if tables_in_mod:
+            role = (
+                f"Manages {human_name} workflows with {len(comp_feats)} interactive control(s) "
+                f"connected to {', '.join(tables_in_mod)}."
+            )
+        elif fn_names:
+            top_effects = []
+            for fn in fn_names[:3]:
+                eff = _summarize_function_action(fn)
+                if eff not in top_effects:
+                    top_effects.append(eff)
+            role = f"Powers the {human_name} view ({', '.join(top_effects)})."
+        elif comp_feats:
+            role = f"Provides the {human_name} interface with {len(comp_feats)} interactive control(s)."
+        else:
+            role = f"Renders the {human_name} view."
+
+        pages_and_modules.append(
+            ModuleSummary(
+                name=human_name,
+                file_path=str(comp_node.get("file_path", "")),
+                role=role,
+                sample_actions=actions,
+            )
+        )
+        if len(pages_and_modules) >= 6:
+            break
+
+    meaningful_actions: list[str] = []
+    for f in sorted(features, key=lambda x: 0 if getattr(x, "evidence_label", "") != "Guess" else 1):
+        lbl = _clean_ui_label(getattr(f, "ui_label", ""))
+        if _is_meaningful_label(lbl) and lbl not in meaningful_actions:
+            meaningful_actions.append(lbl)
+        if len(meaningful_actions) >= 8:
+            break
+
+    key_capabilities: list[str] = list(readme_bullets[:5])
+    if len(key_capabilities) < 5:
+        seen_cap: set[str] = set()
+        for f in sorted(features, key=lambda x: 0 if getattr(x, "evidence_label", "") != "Guess" else 1):
+            lbl = _clean_ui_label(getattr(f, "ui_label", ""))
+            if not _is_meaningful_label(lbl) or lbl in seen_cap:
+                continue
+            seen_cap.add(lbl)
+            comp_human = _humanize_identifier(getattr(f, "component_name", "") or "App")
+            tables_f = getattr(f, "tables_touched", []) or []
+            fns_f = getattr(f, "functions_called", []) or []
+            if tables_f:
+                cap = f'{lbl} ({comp_human}): {tables_f[0].get("operation", "access")}s the "{tables_f[0].get("table", "")}" table.'
+            elif fns_f:
+                cap = f'{lbl} ({comp_human}): {_summarize_function_action(fns_f[0].get("name", ""))}.'
+            else:
+                cap = f'{lbl} interaction in {comp_human}.'
+            key_capabilities.append(cap)
+            if len(key_capabilities) >= 6:
+                break
+
+    tech_highlights: list[TechHighlight] = []
+    seen_tech: set[str] = set()
+    for fw in frameworks:
+        if fw in seen_tech:
+            continue
+        seen_tech.add(fw)
+        if fw == "React":
+            purpose = "Builds the interactive component UI and client state."
+        elif fw == "Next.js":
+            purpose = "Powers React pages, routing, and API endpoints."
+        elif fw == "Vite":
+            purpose = "Bundles and serves the frontend."
+        elif fw == "Supabase":
+            purpose = (
+                f"Stores and queries data across {', '.join(table_names)}."
+                if table_names
+                else "Provides backend database and authentication."
+            )
+        elif fw == "Tailwind CSS":
+            purpose = "Styles the responsive layout and UI components."
+        else:
+            purpose = f"Core {fw} layer detected in the project."
+        tech_highlights.append(TechHighlight(name=fw, purpose=purpose))
+
+    for pkg, role in _PACKAGE_ROLES.items():
+        if pkg in deps and pkg not in seen_tech:
+            if (pkg == "tailwindcss" and "Tailwind CSS" in seen_tech) or (
+                pkg.startswith("@supabase") and "Supabase" in seen_tech
+            ):
+                continue
+            seen_tech.add(pkg)
+            tech_highlights.append(TechHighlight(name=pkg, purpose=role))
+        if len(tech_highlights) >= 7:
+            break
+
+    # Tagline (short 1-line) vs What It Does (rich non-repetitive explanation)
+    inferred_overview = _infer_project_purpose(
+        project_name=project_name,
+        modules=pages_and_modules,
+        actions=meaningful_actions,
+        tables=table_names,
+        routes=route_labels,
+    )
+
+    if pkg_desc:
+        tagline = pkg_desc
+    elif html_desc:
+        tagline = html_desc
+    elif readme_paras:
+        first_sent = readme_paras[0].split(".")[0].strip()
+        tagline = (first_sent[:157] + "...") if len(first_sent) > 160 else f"{first_sent}."
+    else:
+        tagline = inferred_overview.split(".")[0].strip() + "."
+
+    what_parts: list[str] = []
+    if readme_paras:
+        # Avoid repeating tagline verbatim if tagline came from first sentence of readme_paras[0]
+        rest_readme = " ".join(readme_paras[:2])
+        if rest_readme.startswith(tagline.rstrip(".")):
+            remainder = rest_readme[len(tagline.rstrip(".")) :].lstrip(" .")
+            if remainder:
+                what_parts.append(remainder)
+        else:
+            what_parts.append(rest_readme)
+    elif html_desc and html_desc != tagline:
+        what_parts.append(html_desc)
+
+    what_parts.append(inferred_overview)
+    if key_capabilities and not readme_paras:
+        what_parts.append("Key user actions include: " + "; ".join(key_capabilities[:3]) + ".")
+
+    what_it_does = "\n\n".join(p.strip() for p in what_parts if p.strip())
+
+    # Natural, readable architecture walkthrough
+    how_parts = [
+        f"User Interface: {len(component_nodes)} components across {len(route_nodes) or 1} route(s) handle screen rendering and user input.",
+        f"Action & Logic Flow: CodeNadi traced {pulse_traced} of {len(features)} UI handlers directly to functions, navigation, or state updates in source files.",
+    ]
+    if table_names:
+        how_parts.append(
+            f"Data Persistence: Traced actions read and write live records in Supabase table(s): {', '.join(table_names)}."
+        )
+    else:
+        how_parts.append(
+            "State & Execution: User actions run client-side in React state with immediate feedback in the browser."
+        )
+    how_it_works = "\n".join(how_parts)
+
+    # Conversational, persuasive Hackathon Pitch (NOT a tech stack list)
+    module_names = [m.name for m in pages_and_modules[:4]]
+    hook_line = (
+        f"Hi everyone, we built {project_name} — {tagline[0].lower() + tagline[1:] if len(tagline) > 1 else tagline}"
+        if tagline
+        else f"Hi everyone! We built {project_name}."
+    )
+
+    if readme_paras:
+        solution_line = readme_paras[0]
+    elif module_names and meaningful_actions:
+        solution_line = (
+            f"Instead of juggling disconnected tools, {project_name} brings {', '.join(module_names[:3])} together so users can "
+            f"{', '.join(a.lower() for a in meaningful_actions[:3])} in one smooth flow."
+        )
+    else:
+        solution_line = inferred_overview
+
+    if table_names:
+        arch_line = (
+            f"Every interaction is wired end-to-end from the UI to {', '.join(table_names)} in Supabase"
+            + (f" across {len(pages_and_modules)} core screens." if pages_and_modules else ".")
+        )
+    else:
+        arch_line = (
+            f"Everything runs responsively in the browser across {len(pages_and_modules) or len(component_nodes)} interactive screens"
+            + (f", featuring {meaningful_actions[0]} and {meaningful_actions[1]}." if len(meaningful_actions) >= 2 else ".")
+        )
+
+    findings_count = len(findings or [])
+    if pulse_verified > 0:
+        proof_line = (
+            f"We verified {pulse_verified} live flow(s) in Playwright and traced {pulse_traced} code paths"
+            + (f" ({findings_count} security note(s) reviewed)." if findings_count else " with zero security flags.")
+        )
+    else:
+        proof_line = (
+            f"We mapped {pulse_traced} interactive code paths across the codebase so every core workflow is traceable and ready to demo."
+        )
+
+    pitch_sections = PitchSections(
+        hook=hook_line,
+        solution=solution_line,
+        architecture=arch_line,
+        proof=proof_line,
+    )
+    full_pitch = f"{hook_line}\n\n{solution_line}\n\n{arch_line}\n\n{proof_line}"
+
+    return ProjectBrief(
+        project_name=project_name,
+        tagline=tagline,
+        what_it_does=what_it_does,
+        how_it_works=how_it_works,
+        pages_and_modules=pages_and_modules,
+        tech_highlights=tech_highlights,
+        key_capabilities=key_capabilities,
+        pitch_sections=pitch_sections,
+        full_pitch=full_pitch,
+    )

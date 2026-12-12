@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev_password
+      POSTGRES_DB: sample_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+
+  postgrest:
+    image: postgrest/postgrest:v12.2.3
+    depends_on:
+      - postgres
+    environment:
+      PGRST_DB_URI: postgres://postgres:postgres_dev_password@postgres:5432/sample_app
+      PGRST_DB_SCHEMA: public
+      PGRST_DB_ANON_ROLE: web_anon
+    ports:
+      - "3001:3000"

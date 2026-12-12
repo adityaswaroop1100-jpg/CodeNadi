@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-codenadi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_prod}
+      POSTGRES_DB: ${POSTGRES_DB:-codenadi}
+    volumes:
+      - codenadi_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-codenadi}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-codenadi}:${POSTGRES_PASSWORD:-change_me_in_prod}@postgres:5432/${POSTGRES_DB:-codenadi}
+      CODENADI_ALLOW_LOCAL_TEST_TARGETS: "0"
+      AUTH_REQUIRED: "true"
+      REQUIRE_LIVE_SITE_VERIFICATION: "true"
+      SCAN_TIMEOUT_SECONDS: "600"
+      CLONE_MAX_REPO_MB: "500"
+      RATE_LIMIT_SCANS_PER_HOUR: "20"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      SESSION_SECRET: ${SESSION_SECRET:-change_me_in_prod}
+    ports:
+      - "8000:8000"
+    mem_limit: 2g
+    cpus: "2.0"
+
+  scanner:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp/codenadi_clones:rw,noexec,nosuid,size=512m
+    environment:
+      CODENADI_ALLOW_LOCAL_TEST_TARGETS: "0"
+    mem_limit: 1g
+    cpus: "1.0"
+    command: ["python", "-c", "print('Isolated static scanner image ready')"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  codenadi_pgdata:
