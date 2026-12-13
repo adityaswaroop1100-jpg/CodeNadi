@@ -150,13 +150,14 @@ def live_sample_app(tmp_path: Path):
         )
 
         # Wait for PostgREST
-        for _ in range(30):
+        for _ in range(60):
             try:
                 r = httpx.get(f"http://127.0.0.1:{pgrst_port}/notes", timeout=1.0)
                 if r.status_code == 200:
                     break
             except Exception:
-                time.sleep(0.2)
+                pass
+            time.sleep(0.25)
         else:
             raise RuntimeError("PostgREST did not become ready in time.")
 
