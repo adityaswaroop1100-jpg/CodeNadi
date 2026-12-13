@@ -311,12 +311,14 @@ export function App() {
         <div>
           <div className="sidebar-brand-row">
             <div className="brand-lockup">
-              <div className="brand-mark" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
-                  <path d="M3 12h4l3-7 4 14 3-7h4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+              <div className="brand-mark brand-mark-img" aria-hidden="true">
+                <img src="/codenadi-icon.png" alt="" className="brand-logo-img" />
               </div>
-              {!sidebarCollapsed && <span className="brand-name">CodeNadi</span>}
+              {!sidebarCollapsed && (
+                <span className="brand-name">
+                  Code<span className="brand-name-accent">Nadi</span>
+                </span>
+              )}
             </div>
             <button
               type="button"

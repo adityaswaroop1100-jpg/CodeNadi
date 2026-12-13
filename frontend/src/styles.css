@@ -87,9 +87,9 @@ body {
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: linear-gradient(135deg, rgba(0, 230, 118, 0.34), rgba(0, 212, 255, 0.24));
   border: 1px solid rgba(52, 255, 148, 0.6);
   box-shadow: 0 0 22px rgba(0, 230, 118, 0.35);
@@ -98,14 +98,35 @@ body {
   justify-content: center;
   color: var(--emerald-bright);
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.brand-mark-img {
+  padding: 0;
+  background: #060b14;
+  border-color: rgba(0, 230, 118, 0.52);
+  box-shadow: 0 0 20px rgba(0, 230, 118, 0.28), 0 0 10px rgba(0, 212, 255, 0.2);
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .brand-name {
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text);
   white-space: nowrap;
+}
+
+.brand-name-accent {
+  background: linear-gradient(90deg, #34ff94, #00d4ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .icon-btn {

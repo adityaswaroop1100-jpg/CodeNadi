@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="frontend/public/codenadi-logo.jpg" alt="CodeNadi Logo" width="640" />
+</p>
+
 # CodeNadi
 
 **Turn any React / Next.js + Supabase (or JS/HTML) project into understanding.**
