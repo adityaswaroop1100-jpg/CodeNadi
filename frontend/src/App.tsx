@@ -137,7 +137,7 @@ export function App() {
   };
 
   useEffect(() => {
-    if ((primaryNav === 'playground' || primaryNav === 'quizzes') && !currentScan) {
+    if ((primaryNav === 'playground' || primaryNav === 'quizzes' || primaryNav === 'learn') && !currentScan) {
       const latestCompleted = recentScans.find((s) => s.status === 'completed');
       if (latestCompleted) {
         loadScanDetails(latestCompleted.scan_id, primaryNav).catch(() => {});
@@ -892,46 +892,138 @@ export function App() {
           {/* PAGE 5: LEARN */}
           {primaryNav === 'learn' && (
             <div style={{ display: 'grid', gap: 18 }}>
+              <section className="page-hero page-hero-cyan">
+                <div className="page-hero-top">
+                  <div>
+                    <div className="section-tag">Learn &amp; Study Guide</div>
+                    <h2 className="page-hero-title">
+                      {hasSupportedScan && currentScan
+                        ? `Understand ${currentScan.repo_url.split('/').slice(-1)[0].replace(/\.git$/, '')} in Simple Words`
+                        : 'How CodeNadi Analyses Your Project'}
+                    </h2>
+                    <p className="subtitle" style={{ maxWidth: 640 }}>
+                      {hasSupportedScan && currentScan
+                        ? 'A beginner-friendly walkthrough of what your project does, how each screen works, and how to explain it confidently in a demo or viva.'
+                        : 'Every scan turns your repository into a verifiable code graph, runs safe live browser checks, and generates a Viva quiz & pitch—with zero execution of your repo code.'}
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                    {recentScans.some((s) => s.status === 'completed') && (
+                      <div style={{ minWidth: 210 }}>
+                        <label className="pulse-label" htmlFor="learn-scan-select" style={{ display: 'block', marginBottom: 6 }}>
+                          Active Project
+                        </label>
+                        <select
+                          id="learn-scan-select"
+                          className="input"
+                          value={currentScan?.scan_id ?? ''}
+                          onChange={(e) => {
+                            const id = Number(e.target.value);
+                            if (id) loadScanDetails(id, 'learn');
+                          }}
+                        >
+                          {recentScans
+                            .filter((s) => s.status === 'completed')
+                            .map((s) => (
+                              <option key={s.scan_id} value={s.scan_id}>
+                                #{s.scan_id} · {s.repo_url.split('/').slice(-1)[0].replace(/\.git$/, '')}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    )}
+                    {hasSupportedScan && currentScan ? (
+                      <button type="button" className="btn" onClick={() => setPrimaryNav('quizzes')}>
+                        Practice Viva Quiz →
+                      </button>
+                    ) : (
+                      <button type="button" className="btn" onClick={() => setPrimaryNav('home')}>
+                        <Icon name="plus" size={16} />
+                        Scan a Project
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </section>
+
               {hasSupportedScan && currentScan ? (
                 <>
+                  <section className="card" style={{ marginBottom: 0 }}>
+                    <div className="section-tag">3-Step Study Checklist</div>
+                    <h3 style={{ margin: '4px 0 12px', fontSize: '1.15rem' }}>How to Explain This Project Clearly</h3>
+                    <div className="learn-grid">
+                      <div className="rule-row">
+                        <StatusPill tone="emerald">1. Purpose</StatusPill>
+                        <span>
+                          Start with the problem this app solves and who uses it—read the <strong>What This Project Does</strong> section below.
+                        </span>
+                      </div>
+                      <div className="rule-row">
+                        <StatusPill tone="cyan">2. User Flow</StatusPill>
+                        <span>
+                          Pick 2–3 real buttons from the walkthrough below and trace what happens when clicked (screen update, API call, or database table).
+                        </span>
+                      </div>
+                      <div className="rule-row">
+                        <StatusPill tone="purple">3. Self-Check</StatusPill>
+                        <span>
+                          Switch to <strong>Quizzes</strong> to answer 10 focused Viva questions and make sure you can answer judge questions without notes.
+                        </span>
+                      </div>
+                    </div>
+                  </section>
+
                   <ProjectPitchPanel scan={currentScan} graph={currentGraph} findings={findings} />
+
                   {explanations.length > 0 && (
                     <section className="card" style={{ marginTop: 0 }}>
-                      <div className="section-tag">Plain-Language Walkthrough</div>
-                      <h2 style={{ margin: '4px 0 12px', fontSize: '1.2rem' }}>
-                        Feature-by-Feature Explanations
-                      </h2>
-                      {explanations.slice(0, 12).map((ex) => (
-                        <div key={ex.feature_id} className="flow-row">
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <strong>{ex.ui_label}</strong>
-                            <StatusPill tone="cyan">{ex.evidence_label}</StatusPill>
-                          </div>
-                          <p className="subtitle" style={{ marginTop: 6, color: 'var(--text)' }}>
-                            {ex.explanation}
-                          </p>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+                        <div>
+                          <div className="section-tag">Plain-Language Walkthrough</div>
+                          <h2 style={{ margin: '4px 0 0', fontSize: '1.2rem' }}>
+                            Key Controls Explained Simply
+                          </h2>
                         </div>
-                      ))}
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={() => {
+                            setPrimaryNav('scans');
+                            setScanTab('features');
+                          }}
+                        >
+                          Open Full Feature Map →
+                        </button>
+                      </div>
+                      {explanations
+                        .filter(
+                          (ex) =>
+                            ex.ui_label &&
+                            ex.ui_label.trim().length > 2 &&
+                            !/^button\s*\(/i.test(ex.ui_label) &&
+                            !/^div\s*\(/i.test(ex.ui_label) &&
+                            !/^document\./i.test(ex.ui_label),
+                        )
+                        .sort((a, b) => (a.evidence_label === 'Guess' ? 1 : 0) - (b.evidence_label === 'Guess' ? 1 : 0))
+                        .slice(0, 10)
+                        .map((ex) => (
+                          <div key={ex.feature_id} className="flow-row">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                              <strong>{ex.ui_label.replace(/\s*\(onClick\)|\s*\(onSubmit\)/gi, '')}</strong>
+                              <StatusPill tone={ex.evidence_label === 'Guess' ? 'amber' : 'cyan'}>
+                                {ex.evidence_label}
+                              </StatusPill>
+                            </div>
+                            <p className="subtitle" style={{ marginTop: 6, color: 'var(--text)', lineHeight: 1.65 }}>
+                              {ex.explanation}
+                            </p>
+                          </div>
+                        ))}
                     </section>
                   )}
                 </>
               ) : (
                 <>
-                  <section className="page-hero page-hero-cyan">
-                    <div className="page-hero-top">
-                      <div>
-                        <div className="section-tag">Learn &amp; Architecture</div>
-                        <h2 className="page-hero-title">How CodeNadi Analyses Your Project</h2>
-                        <p className="subtitle" style={{ maxWidth: 640 }}>
-                          Every scan turns your repository into a verifiable code graph, runs safe live browser checks, and generates a Viva quiz &amp; pitch—with zero execution of your repo code.
-                        </p>
-                      </div>
-                      <button type="button" className="btn" onClick={() => setPrimaryNav('home')}>
-                        <Icon name="plus" size={16} />
-                        Scan a Project
-                      </button>
-                    </div>
-                  </section>
 
                   <section className="card" style={{ marginBottom: 0 }}>
                     <div className="section-tag">4-Stage Pipeline</div>

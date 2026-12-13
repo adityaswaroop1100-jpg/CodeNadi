@@ -93,6 +93,26 @@ function simpleSummary(feat: TracedFeature): string {
   return `Interactive control on ${screen}.`;
 }
 
+function actionKindTag(feat: TracedFeature): { label: string; cls: string } {
+  if (feat.tables_touched.length > 0) {
+    const op = feat.tables_touched[0].operation;
+    return {
+      label: op === 'select' ? 'Reads database' : op === 'delete' ? 'Deletes data' : 'Saves to database',
+      cls: 'badge badge-verified',
+    };
+  }
+  if (feat.api_routes.length > 0) {
+    return { label: 'Calls backend API', cls: 'badge badge-code' };
+  }
+  if (feat.auth_actions.length > 0) {
+    return { label: 'Login / Auth', cls: 'badge badge-code' };
+  }
+  if (feat.functions_called.length > 0) {
+    return { label: 'Updates screen', cls: 'badge badge-code' };
+  }
+  return { label: 'Needs manual check', cls: 'badge badge-guess' };
+}
+
 export function FeatureMap({ features, unresolvedGuesses, graph }: FeatureMapProps) {
   const [showRawGraph, setShowRawGraph] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
@@ -229,7 +249,8 @@ export function FeatureMap({ features, unresolvedGuesses, graph }: FeatureMapPro
                     {feat.file_path}:{feat.line_number}
                   </span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className={actionKindTag(feat).cls}>{actionKindTag(feat).label}</span>
                   <span className={evidenceClass(feat.evidence_label)}>{feat.evidence_label}</span>
                   <button
                     type="button"

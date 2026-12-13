@@ -85,6 +85,7 @@ def generate_viva_questions(
     project_tables: list[str] = []
     project_funcs: list[str] = []
     project_routes: list[str] = []
+    project_components: list[str] = []
 
     for n in graph_nodes:
         ntype = n.get("node_type")
@@ -98,8 +99,13 @@ def generate_viva_questions(
                 project_funcs.append(lbl)
         elif ntype == "api_route" and lbl not in project_routes:
             project_routes.append(lbl)
+        elif ntype == "component" and lbl not in project_components and lbl != "Module":
+            project_components.append(lbl)
 
     for f in features:
+        comp_n = f.get("component_name") or ""
+        if comp_n and comp_n != "Module" and comp_n not in project_components:
+            project_components.append(comp_n)
         for t in f.get("tables_touched") or []:
             if t.get("table") and not str(t["table"]).startswith("<") and t["table"] not in project_tables:
                 project_tables.append(t["table"])
@@ -155,6 +161,13 @@ def generate_viva_questions(
             t0 = tables[0]
             tbl = t0["table"]
             op = t0.get("operation", "touch")
+            op_phrase = {
+                "insert": "save new data to",
+                "select": "read data from",
+                "update": "update data in",
+                "upsert": "save or update data in",
+                "delete": "delete data from",
+            }.get(op, f"{op} data in")
             qid = f"q_{fid}_table"
             questions.append(
                 VivaQuestion(
@@ -162,12 +175,12 @@ def generate_viva_questions(
                     feature_id=fid,
                     feature_label=ui_label,
                     question_type="mcq",
-                    prompt=f"When a user interacts with '{ui_label}' ({ev_ref}), which database table does it {op}?",
+                    prompt=f"When a user uses '{ui_label}' ({ev_ref}), which database table does the app {op_phrase}?",
                     options=_deterministic_options(qid, tbl, project_tables, _FALLBACK_TABLES),
                     correct_answer=tbl,
                     expected_fact=f"'{ui_label}' performs {op} on table '{tbl}' at {t0.get('file_path')}:{t0.get('line_number')}.",
                     evidence_ref=f"{t0.get('file_path')}:{t0.get('line_number')}",
-                    hint=f"Check the Supabase .from(...) call at {t0.get('file_path')}:{t0.get('line_number')}.",
+                    hint=f"Look at the database call in {t0.get('file_path')} around line {t0.get('line_number')}.",
                 )
             )
 
@@ -182,12 +195,12 @@ def generate_viva_questions(
                     feature_id=fid,
                     feature_label=ui_label,
                     question_type="mcq",
-                    prompt=f"Which API route does '{ui_label}' ({ev_ref}) call?",
+                    prompt=f"Which backend API endpoint handles '{ui_label}' ({ev_ref})?",
                     options=_deterministic_options(qid, apath, project_routes, _FALLBACK_ROUTES),
                     correct_answer=apath,
                     expected_fact=f"'{ui_label}' calls {a0.get('method', '')} {apath} at {a0.get('file_path')}:{a0.get('line_number')}.",
                     evidence_ref=f"{a0.get('file_path')}:{a0.get('line_number')}",
-                    hint=f"Look at the fetch/axios call in {a0.get('file_path')}:{a0.get('line_number')}.",
+                    hint=f"Check the fetch/API call in {a0.get('file_path')} around line {a0.get('line_number')}.",
                 )
             )
         elif funcs and len(questions) < max_questions:
@@ -200,12 +213,12 @@ def generate_viva_questions(
                     feature_id=fid,
                     feature_label=ui_label,
                     question_type="mcq",
-                    prompt=f"Which function or action runs when a user triggers '{ui_label}' ({ev_ref})?",
+                    prompt=f"When a user clicks '{ui_label}' ({ev_ref}), which function in your code handles it?",
                     options=_deterministic_options(qid, fname, project_funcs, _FALLBACK_FUNCS),
                     correct_answer=fname,
                     expected_fact=f"'{ui_label}' invokes {fname} ({fn0.get('file_path')}:{fn0.get('line_number')}).",
                     evidence_ref=f"{fn0.get('file_path')}:{fn0.get('line_number')}",
-                    hint=f"Look at the handler wired on line {line} of {fpath}.",
+                    hint=f"Open {fpath} at line {line} to see what runs when '{ui_label}' is clicked.",
                 )
             )
 
@@ -220,12 +233,38 @@ def generate_viva_questions(
                     feature_id=fid,
                     feature_label=ui_label,
                     question_type="mcq",
-                    prompt=f"Which authentication method does '{ui_label}' ({ev_ref}) trigger?",
+                    prompt=f"Which authentication action runs when a user submits '{ui_label}' ({ev_ref})?",
                     options=_deterministic_options(qid, act, _FALLBACK_AUTH, _FALLBACK_AUTH),
                     correct_answer=act,
                     expected_fact=f"'{ui_label}' calls supabase.auth.{act} at {au0.get('file_path')}:{au0.get('line_number')}.",
                     evidence_ref=f"{au0.get('file_path')}:{au0.get('line_number')}",
-                    hint=f"Check the supabase.auth call at {au0.get('file_path')}:{au0.get('line_number')}.",
+                    hint=f"Check the supabase.auth call in {au0.get('file_path')} at line {au0.get('line_number')}.",
+                )
+            )
+
+        # 3b. Component / Screen Location MCQ (adds variety when project has multiple screens)
+        comp_name = feat.get("component_name") or ""
+        if (
+            comp_name
+            and comp_name != "Module"
+            and len(project_components) >= 2
+            and not tables
+            and not apis
+            and len(questions) < max_questions
+        ):
+            qid = f"q_{fid}_comp"
+            questions.append(
+                VivaQuestion(
+                    question_id=qid,
+                    feature_id=fid,
+                    feature_label=ui_label,
+                    question_type="mcq",
+                    prompt=f"Which screen or component in your project contains the '{ui_label}' feature?",
+                    options=_deterministic_options(qid, comp_name, project_components, ["App", "Dashboard", "Settings", "Home"]),
+                    correct_answer=comp_name,
+                    expected_fact=f"'{ui_label}' is defined in {comp_name} ({ev_ref}).",
+                    evidence_ref=ev_ref,
+                    hint=f"Check the component defined in {fpath}.",
                 )
             )
 
@@ -240,12 +279,12 @@ def generate_viva_questions(
                     feature_id=fid,
                     feature_label=ui_label,
                     question_type="free_text",
-                    prompt=f"In your own words, what happens in the app and code when a user triggers '{ui_label}' ({ev_ref})?",
+                    prompt=f"Explain in simple words what happens when a user triggers '{ui_label}' ({ev_ref}) — what screen updates or data changes?",
                     options=[],
                     correct_answer="",
                     expected_fact=f"{feat.get('description', '')}{live_note}",
                     evidence_ref=ev_ref,
-                    hint=f"Mention the function, route, or table traced from {ev_ref}.",
+                    hint=f"Mention the function, screen update, or table traced from {ev_ref}.",
                 )
             )
 
