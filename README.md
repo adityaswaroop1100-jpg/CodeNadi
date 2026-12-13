@@ -7,6 +7,9 @@
 </p>
 
 <p align="center">
+  <a href="https://codenadi.vercel.app">
+    <img src="https://img.shields.io/badge/Live%20App-codenadi.vercel.app-00e676?style=flat-square&logo=vercel&logoColor=black" alt="Live on Vercel" />
+  </a>
   <a href="https://github.com/adityaswaroop1100-jpg/CodeNadi/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/adityaswaroop1100-jpg/CodeNadi/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" />
   </a>
@@ -122,6 +125,11 @@ Open `http://localhost:5173`.
 ```bash
 docker compose up --build
 ```
+
+**4. Cloud deployment (Vercel + Render / Railway)**
+
+- **Frontend:** deployed on Vercel at [codenadi.vercel.app](https://codenadi.vercel.app) using `frontend/vercel.json`.
+- **Backend:** deploy `Dockerfile.backend` (FastAPI + Tree-sitter + Playwright Chromium + Gitleaks + PostgreSQL) via `render.yaml` on Render or directly on Railway, then add a `/api/:path*` rewrite in `frontend/vercel.json` pointing to your backend URL.
 
 ---
 

@@ -15,5 +15,6 @@ build/
 
 # Env & local workspaces
 .env
+.vercel/
 .codenadi_clones/
 .DS_Store
