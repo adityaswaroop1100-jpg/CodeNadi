@@ -1,21 +1,21 @@
 :root {
   color-scheme: dark;
-  --bg: #070b13;
-  --bg-sidebar: #0a101b;
-  --bg-elevated: #0f1727;
-  --surface: #111b2e;
-  --surface-alt: #1a2740;
-  --border: rgba(148, 163, 184, 0.19);
-  --border-strong: rgba(148, 163, 184, 0.34);
-  --text: #f8fafc;
-  --muted: #b0c1d8;
-  --emerald: #22c55e;
-  --emerald-bright: #4ade80;
-  --cyan: #38bdf8;
-  --purple: #a855f7;
-  --violet: #a78bfa;
-  --amber: #f59e0b;
-  --rose: #ef4444;
+  --bg: #050914;
+  --bg-sidebar: #080e1c;
+  --bg-elevated: #0e172a;
+  --surface: #111c33;
+  --surface-alt: #1a2a47;
+  --border: rgba(148, 163, 184, 0.22);
+  --border-strong: rgba(148, 163, 184, 0.38);
+  --text: #ffffff;
+  --muted: #b8c9e0;
+  --emerald: #22d36b;
+  --emerald-bright: #5ef296;
+  --cyan: #38d2ff;
+  --purple: #b366ff;
+  --violet: #c490ff;
+  --amber: #fbbf24;
+  --rose: #fb7185;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -36,8 +36,9 @@ body {
   min-height: 100vh;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 65% 45% at 75% 0%, rgba(34, 197, 94, 0.11), transparent),
-    radial-gradient(ellipse 55% 40% at 15% 100%, rgba(56, 189, 248, 0.08), transparent);
+    radial-gradient(ellipse 68% 48% at 76% 0%, rgba(34, 211, 107, 0.17), transparent),
+    radial-gradient(ellipse 56% 42% at 14% 98%, rgba(56, 210, 255, 0.14), transparent),
+    radial-gradient(ellipse 46% 36% at 92% 72%, rgba(179, 102, 255, 0.11), transparent);
 }
 
 /* SaaS Frame */
@@ -50,7 +51,10 @@ body {
 .saas-sidebar {
   width: 244px;
   flex-shrink: 0;
-  background: radial-gradient(circle at 20% 88%, rgba(34, 197, 94, 0.12), transparent 45%), var(--bg-sidebar);
+  background:
+    radial-gradient(circle at 18% 84%, rgba(34, 211, 107, 0.22), transparent 46%),
+    radial-gradient(circle at 82% 14%, rgba(56, 210, 255, 0.1), transparent 42%),
+    var(--bg-sidebar);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -340,8 +344,12 @@ body {
   align-items: center;
   padding: 26px 28px;
   border-radius: 16px;
-  border: 1px solid var(--border);
-  background: radial-gradient(circle at 80% 45%, rgba(34, 197, 94, 0.13), rgba(13, 19, 32, 0.94) 65%);
+  border: 1px solid rgba(34, 211, 107, 0.28);
+  background:
+    radial-gradient(circle at 78% 48%, rgba(34, 211, 107, 0.22), transparent 52%),
+    radial-gradient(circle at 20% 18%, rgba(56, 210, 255, 0.12), transparent 48%),
+    linear-gradient(135deg, rgba(16, 26, 46, 0.96), rgba(9, 15, 29, 0.98));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   margin-bottom: 24px;
 }
 
@@ -405,21 +413,21 @@ body {
 }
 
 .workflow-card-cyan {
-  background: radial-gradient(circle at 90% 95%, rgba(56, 189, 248, 0.16), transparent 55%),
-    linear-gradient(180deg, rgba(56, 189, 248, 0.08), var(--surface) 65%);
-  border-color: rgba(56, 189, 248, 0.28);
+  background: radial-gradient(circle at 88% 92%, rgba(56, 210, 255, 0.26), transparent 58%),
+    linear-gradient(180deg, rgba(56, 210, 255, 0.12), var(--surface) 65%);
+  border-color: rgba(56, 210, 255, 0.42);
 }
 
 .workflow-card-purple {
-  background: radial-gradient(circle at 90% 95%, rgba(168, 85, 247, 0.16), transparent 55%),
-    linear-gradient(180deg, rgba(168, 85, 247, 0.09), var(--surface) 65%);
-  border-color: rgba(168, 85, 247, 0.28);
+  background: radial-gradient(circle at 88% 92%, rgba(179, 102, 255, 0.26), transparent 58%),
+    linear-gradient(180deg, rgba(179, 102, 255, 0.13), var(--surface) 65%);
+  border-color: rgba(179, 102, 255, 0.42);
 }
 
 .workflow-card-emerald {
-  background: radial-gradient(circle at 90% 95%, rgba(34, 197, 94, 0.16), transparent 55%),
-    linear-gradient(180deg, rgba(34, 197, 94, 0.09), var(--surface) 65%);
-  border-color: rgba(34, 197, 94, 0.28);
+  background: radial-gradient(circle at 88% 92%, rgba(34, 211, 107, 0.26), transparent 58%),
+    linear-gradient(180deg, rgba(34, 211, 107, 0.13), var(--surface) 65%);
+  border-color: rgba(34, 211, 107, 0.42);
 }
 
 .workflow-card-top {
@@ -532,7 +540,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  background: linear-gradient(135deg, #22c55e, #10b981);
+  background: linear-gradient(135deg, #2ee87c, #10b981);
   color: #022010;
   font-weight: 700;
   border: none;
@@ -540,14 +548,14 @@ body {
   padding: 10px 18px;
   font-size: 0.89rem;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(34, 197, 94, 0.3);
+  box-shadow: 0 4px 22px rgba(34, 211, 107, 0.42);
   transition: all 0.16s ease;
   text-decoration: none;
 }
 
 .btn:hover:not(:disabled) {
   filter: brightness(1.08);
-  box-shadow: 0 6px 24px rgba(34, 197, 94, 0.44);
+  box-shadow: 0 6px 28px rgba(46, 232, 124, 0.56);
   transform: translateY(-1px);
 }
 
