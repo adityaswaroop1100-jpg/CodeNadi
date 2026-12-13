@@ -4,6 +4,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -81,7 +82,7 @@ def test_full_stack_dashboard_e2e_flow(tmp_path: Path):
         api_env["REQUIRE_LIVE_SITE_VERIFICATION"] = "false"
         procs.append(
             subprocess.Popen(
-                [str(Path(".venv/bin/uvicorn").resolve()), "backend.api.main:app", "--host", "127.0.0.1", "--port", str(api_port)],
+                [sys.executable, "-m", "uvicorn", "backend.api.main:app", "--host", "127.0.0.1", "--port", str(api_port)],
                 env=api_env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
