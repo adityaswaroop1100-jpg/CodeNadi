@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import shutil
+import sqlite3
 import time
 import uuid
 from contextlib import asynccontextmanager
