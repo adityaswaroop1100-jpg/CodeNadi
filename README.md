@@ -1,122 +1,142 @@
 <p align="center">
-  <img src="frontend/public/codenadi-logo.jpg" alt="CodeNadi Logo" width="640" />
+  <img src="frontend/public/codenadi-logo.jpg" alt="CodeNadi" width="680" />
 </p>
 
-# CodeNadi
+<p align="center">
+  <strong>Trace what your app actually does, test it live in a browser, and prep for your own viva.</strong>
+</p>
 
-**Turn any React / Next.js + Supabase (or JS/HTML) project into understanding.**
-
-CodeNadi statically analyzes a public GitHub repository—without ever executing its code—and shows:
-1. **What the project does** — traced end-to-end from UI button/form to function, API route, and database table, plus a plain-English **Summary & Pitch**.
-2. **Whether each feature actually works** — verified against your live site using **Playwright** browser tests.
-3. **Whether the builder understands their own project** — tested through an interactive **Viva Quiz** generated from the project's real code graph.
-4. **Change Guard & Project Proof Cards** — immutable commit snapshots to catch regressions across pushes, plus shareable `/proof/<id>` pages gated by live-site ownership verification.
-
----
-
-## Core Principles
-
-- **Deterministic facts first**: Feature tracing, live browser tests, and multiple-choice Viva quizzes work **with zero LLM API key**. Optional Gemini integration only enhances free-text grading and explanations.
-- **Honest evidence labels**: Every result is labelled **`Verified (tested)`**, **`Found in code`**, or **`Guess`**, with exact `file:line` references for code findings.
-- **Zero cloned code execution**: Repositories are shallow-cloned with git hooks disabled (`core.hooksPath=/dev/null`), parsed statically with **Tree-sitter**, and deleted immediately after each scan.
-- **Safety by design**: Delete and payment actions are skipped automatically as **`not tested by design`**. Private/local network URLs are blocked by default. Secrets detected by Gitleaks are masked and stripped before any optional LLM call.
+<p align="center">
+  <a href="https://github.com/adityaswaroop1100-jpg/CodeNadi/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/adityaswaroop1100-jpg/CodeNadi/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" />
+  </a>
+  <img src="https://img.shields.io/badge/React-18-00d4ff?style=flat-square&logo=react&logoColor=white" alt="React 18" />
+  <img src="https://img.shields.io/badge/FastAPI-Python-00e676?style=flat-square&logo=fastapi&logoColor=black" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Tree--sitter-AST-a855f7?style=flat-square" alt="Tree-sitter" />
+  <img src="https://img.shields.io/badge/Playwright-Live%20Tests-2ead33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square" alt="MIT License" />
+  </a>
+</p>
 
 ---
 
-## Tech Stack
+### Why I built this
 
-| Layer | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Frontend** | React 18, Vite, TypeScript | Interactive SaaS dashboard, Feature Map, Live Test Studio, Viva Arena, and Change Guard diff UI |
-| **Backend API** | Python, FastAPI, Uvicorn | Scan orchestration, auth/workspace isolation, REST endpoints, and webhook handling |
-| **Static Analysis** | `tree-sitter`, NetworkX | AST parsing of JSX/TSX/JS/HTML handlers, cross-file resolution, and feature call graphs |
-| **Live Verification** | Playwright | Headless browser execution checking network requests, HTTP status, DOM changes, and console errors |
-| **Database** | SQLite (dev) / PostgreSQL (prod) | Persists scans, graph nodes/edges, snapshots, test runs, Viva sessions, and Proof Cards |
-| **Security Extras** | Gitleaks + SQL RLS analyzer | Secret scanning (masked previews) and Supabase Row-Level Security migration checks |
+A lot of students and beginners build full React / Next.js + Supabase apps with AI coding tools, ship them, and then get stuck in a hackathon demo or college viva when someone asks: *"Where does this button write?"* or *"Does that flow actually work?"*
+
+**CodeNadi** takes a public GitHub repo, parses the source statically (it never executes your repo's code), maps every button and form down to its handlers and Supabase tables, optionally clicks through the live deployed site with Playwright, and generates a viva quiz from the real code graph.
+
+No LLM key is required. Static tracing, live tests, and multiple-choice viva quizzes all run deterministically out of the box.
 
 ---
 
-## Key Features
-
-- **Feature Trace Explorer**: Traces UI handlers (`onClick`, `onSubmit`, `addEventListener`, HTML `#id` bindings) to functions, API routes, auth actions, and Supabase tables (`from('table').insert/select/update/delete`). Unresolvable paths are labelled **`Guess`**.
-- **Summary & Pitch**: Reads `README.md`, `package.json`, HTML metadata, and parsed modules to generate a plain-English project briefing, core module breakdown, structured hackathon pitch, and Judge Q&A prep.
-- **Live Pulse Tests (Playwright)**: Executes non-destructive flows on your deployed URL, retries failed flows twice to filter out flakiness, and captures screenshots.
-- **Viva Mode**: Generates up to 10 curated MCQ and optional free-text questions from your project's code graph, with per-feature understanding scores (`correct / asked`).
-- **Change Guard**: Stores immutable scan snapshots with Git commit SHAs and stable feature IDs; diffs snapshots to flag `regressed`, `fixed`, `new`, `removed`, or `unchanged` features and attributes likely changed files (or reports `cause unknown` when no file intersects). Includes a debounced, rate-limited GitHub push webhook (`/api/webhooks/github`).
-- **Project Proof Card**: Generates a frozen public page at `/proof/<id>` (only after `/.well-known/codenadi-verify.txt` ownership verification passes) showing tested features, commit SHA, `tested on <date>`, and `self-taken, unsupervised` Viva score—with zero code, secrets, or security findings exposed.
-- **Per-Browser Workspace Isolation**: Even in local/guest mode, each browser receives a signed `HttpOnly` workspace cookie so projects are never mixed across devices.
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="CodeNadi Dashboard" width="960" />
+</p>
 
 ---
 
-## Project Structure
+### How it works
+
+```mermaid
+flowchart LR
+    A[Public GitHub URL] --> B[Shallow Clone<br/>hooks disabled]
+    B --> C[Tree-sitter AST<br/>JSX / TSX / JS / HTML]
+    C --> D[NetworkX Call Graph<br/>UI → Function → API / Table]
+    D --> E[Feature Map &<br/>Summary / Pitch]
+    D --> F[Playwright Live Tests<br/>with 2x retry]
+    D --> G[Viva Quiz<br/>Graph-backed MCQs]
+    D --> H[Change Guard &<br/>Public Proof Card]
+```
+
+Every result carries an explicit source label so nothing is faked:
+- `Verified (tested)` for flows confirmed in a live Playwright run
+- `Found in code` with `file:line` references from Tree-sitter parsing
+- `Guess` whenever a handler or dynamic target cannot be resolved statically
+- `not tested by design` for destructive actions like delete or payment flows
+
+---
+
+### What's inside
+
+- **Feature Map** — traces `onClick`, `onSubmit`, `addEventListener`, and `#id` bindings across imports to functions, API routes, auth calls, and Supabase `from('table')` queries.
+- **Summary & Pitch** — reads `README.md`, `package.json`, HTML metadata, and parsed modules to put together a readable project overview, stack breakdown, and demo pitch.
+- **Live Browser Pulse** — runs non-destructive flows against your deployed URL in Playwright, verifies the network request, response status, DOM update, and console cleanliness, and retries failed flows twice to filter out flakiness.
+- **Viva Mode** — builds multiple-choice questions straight from your project's call graph (with distractors pulled from your own tables/routes) and tracks per-feature scores (`correct / asked`). Optional Gemini support grades free-text answers if `GEMINI_API_KEY` is set.
+- **Change Guard** — saves immutable snapshots per commit SHA with stable feature IDs, diffs two scans (`regressed`, `fixed`, `new`, `removed`, `unchanged`), and intersects git-changed files with the feature's graph path to pinpoint likely causes (or says `cause unknown`). Includes a debounced GitHub push webhook at `/api/webhooks/github`.
+- **Project Proof Card** — publishes a frozen `/proof/<id>` page after live-site ownership verification (`/.well-known/codenadi-verify.txt`) passes. Shows tested features, commit SHA, `tested on <date>`, and the `self-taken, unsupervised` viva score without exposing source code, secrets, or security findings.
+- **Security Extras** — runs Gitleaks (always masked) and checks SQL migrations for tables missing Row Level Security.
+- **Workspace Isolation** — signed `HttpOnly` workspace cookies keep scans separate per browser in local/guest mode, and cloned repos plus test credentials are wiped right after each scan.
+
+---
+
+### Repo layout
 
 ```text
 CodeNadi/
 ├── backend/
-│   ├── api/         # FastAPI app, SQLite/PostgreSQL DB layer, config, auth, job queue
-│   ├── explain/     # Deterministic RubricEngine, sanitizer, project brief generator, Gemini adapter
-│   ├── extras/      # Gitleaks scanner, SQL RLS audit, rescan diff, Change Guard, Proof Card
-│   ├── graph/       # NetworkX feature graph builder & cross-file resolver
-│   ├── ingest/      # Non-executing git cloner, URL/SSRF validator, stack detector, live verifier
-│   ├── parser/      # Tree-sitter JS/TS/TSX + HTML parser
-│   ├── tester/      # Playwright flow planner & retry-capable runner
-│   └── viva/        # Graph-backed Viva question generator & scorer
-├── frontend/        # React + Vite + TypeScript dashboard
-├── sample_app/      # Sample React + Supabase app with planted broken button, key, and missing RLS
-├── tests/           # Unit, integration, Part A/B, workspace isolation, and 10-app benchmark tests
-├── Dockerfile.backend
-├── Dockerfile.frontend
-├── docker-compose.yml
-└── .env.example
+│   ├── api/         # FastAPI routes, SQLite/Postgres DB layer, auth, job queue
+│   ├── explain/     # Deterministic rubric engine, sanitizer, project brief, optional Gemini adapter
+│   ├── extras/      # Gitleaks, SQL RLS check, Change Guard diffing, Proof Cards
+│   ├── graph/       # NetworkX feature graph & cross-file import resolver
+│   ├── ingest/      # Non-executing git cloner, SSRF/URL guard, stack detector, live-site verifier
+│   ├── parser/      # Tree-sitter JS/TS/TSX + HTML parsers
+│   ├── tester/      # Playwright flow planner & retry runner
+│   └── viva/        # Graph-based question generator & scorer
+├── frontend/        # React 18 + Vite + TypeScript dashboard
+├── sample_app/      # Demo React + Supabase app with planted issues for testing
+├── tests/           # Unit, integration, Change Guard, Proof Card, and 10-app benchmark tests
+└── docker-compose.yml
 ```
 
 ---
 
-## Local Setup
+### Local setup
 
-### 1. Environment Configuration
-Copy `.env.example` to `.env` (optional for local SQLite dev):
+**1. Backend**
+
 ```bash
 cp .env.example .env
-```
-
-### 2. Backend (FastAPI)
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
 uvicorn backend.api.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-- API Docs: `http://127.0.0.1:8000/docs`
-- Privacy Policy: `http://127.0.0.1:8000/privacy`
 
-### 3. Frontend (React + Vite)
+FastAPI docs are at `http://127.0.0.1:8000/docs`.
+
+**2. Frontend**
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173/` in your browser.
 
-### 4. Docker Compose (Production-style with PostgreSQL)
+Open `http://localhost:5173`.
+
+**3. Docker (with PostgreSQL)**
+
 ```bash
 docker compose up --build
 ```
 
 ---
 
-## Running Tests
+### Running tests
 
-### Backend (`pytest`)
 ```bash
+# Backend (unit, integration, benchmark, Change Guard, Proof Card)
 .venv/bin/pytest -v
-```
-Includes unit tests for Phases 1–7, the 10-app benchmark suite, Project Brief extraction, Change Guard regression/retry tests, Project Proof Card lifecycle tests, and per-browser workspace isolation tests.
 
-### Frontend (`tsc`, `vite build`, `vitest`)
-```bash
-cd frontend
-npm run build
-npm test
+# Frontend (typecheck, production build, vitest)
+cd frontend && npm run build && npm test
 ```
+
+---
+
+### License
+
+[MIT](LICENSE)
