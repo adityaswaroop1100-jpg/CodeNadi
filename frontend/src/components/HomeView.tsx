@@ -343,11 +343,13 @@ export function HomeView({
 
       {/* 4. Recent Scans & Real Activity */}
       <section className="home-bottom-grid">
-        <div className="card" style={{ marginBottom: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <div className="card home-bottom-card" style={{ marginBottom: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Icon name="scans" size={16} />
-              <strong style={{ fontSize: '0.98rem' }}>Recent Scans</strong>
+              <span className="section-icon-dot section-icon-dot-emerald">
+                <Icon name="scans" size={14} />
+              </span>
+              <strong style={{ fontSize: '1rem', letterSpacing: '-0.01em' }}>Recent Scans</strong>
             </div>
             <button
               type="button"
@@ -407,28 +409,33 @@ export function HomeView({
           )}
         </div>
 
-        <div className="card" style={{ marginBottom: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <strong style={{ fontSize: '0.98rem' }}>Your Activity</strong>
-            <StatusPill tone="neutral">Live DB</StatusPill>
+        <div className="card home-bottom-card" style={{ marginBottom: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span className="section-icon-dot section-icon-dot-cyan">
+                <Icon name="spark" size={14} />
+              </span>
+              <strong style={{ fontSize: '1rem', letterSpacing: '-0.01em' }}>Your Activity</strong>
+            </div>
+            <StatusPill tone="emerald">Live DB</StatusPill>
           </div>
 
           <div className="workflow-grid" style={{ marginBottom: 12 }}>
-            <div className="flow-row" style={{ marginBottom: 0, padding: 11 }}>
-              <div className="pulse-value" style={{ fontSize: '1.5rem' }}>{totalScans}</div>
-              <div className="subtitle" style={{ fontSize: '0.78rem' }}>Scans</div>
+            <div className="activity-stat-tile activity-stat-neutral">
+              <div className="pulse-value" style={{ fontSize: '1.55rem' }}>{totalScans}</div>
+              <div className="subtitle" style={{ fontSize: '0.76rem', marginTop: 2 }}>Scans</div>
             </div>
-            <div className="flow-row" style={{ marginBottom: 0, padding: 11 }}>
-              <div className="pulse-value" style={{ fontSize: '1.5rem', color: 'var(--cyan)' }}>{totalVerified}</div>
-              <div className="subtitle" style={{ fontSize: '0.78rem' }}>Verified</div>
+            <div className="activity-stat-tile activity-stat-cyan">
+              <div className="pulse-value" style={{ fontSize: '1.55rem', color: 'var(--cyan)' }}>{totalVerified}</div>
+              <div className="subtitle" style={{ fontSize: '0.76rem', marginTop: 2 }}>Verified</div>
             </div>
-            <div className="flow-row" style={{ marginBottom: 0, padding: 11 }}>
-              <div className="pulse-value" style={{ fontSize: '1.5rem', color: 'var(--emerald-bright)' }}>{totalViva}</div>
-              <div className="subtitle" style={{ fontSize: '0.78rem' }}>Viva</div>
+            <div className="activity-stat-tile activity-stat-emerald">
+              <div className="pulse-value" style={{ fontSize: '1.55rem', color: 'var(--emerald-bright)' }}>{totalViva}</div>
+              <div className="subtitle" style={{ fontSize: '0.76rem', marginTop: 2 }}>Viva</div>
             </div>
           </div>
 
-          <div className="flow-row" style={{ marginBottom: 0, padding: 12 }}>
+          <div className="activity-spark-box">
             <div className="subtitle" style={{ fontSize: '0.75rem', marginBottom: 6 }}>
               Features &amp; Verifications Across Scans
             </div>
