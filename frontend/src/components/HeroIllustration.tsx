@@ -1,19 +1,23 @@
-import { useState } from 'react';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 
 export function HeroIllustration() {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+
+  const springCfg = { stiffness: 180, damping: 22, mass: 0.7 };
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), springCfg);
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-12, 12]), springCfg);
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rx: Number((-ny * 10).toFixed(2)),
-      ry: Number((nx * 12).toFixed(2)),
-    });
+    mx.set((e.clientX - rect.left) / rect.width - 0.5);
+    my.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  const resetTilt = () => setTilt({ rx: 0, ry: 0 });
+  const resetTilt = () => {
+    mx.set(0);
+    my.set(0);
+  };
 
   return (
     <div
@@ -52,15 +56,23 @@ export function HeroIllustration() {
         <path d="M 225 156 C 272 156, 276 202, 318 202" fill="none" stroke="url(#beamEmerald)" strokeWidth="1.6" className="svg-flow-line" />
       </svg>
 
-      {/* 3D Interactive Camera Rig */}
-      <div
+      {/* Spring-Physics 3D Interactive Camera Rig */}
+      <motion.div
         className="hero-3d-rig"
         style={{
-          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          rotateX,
+          rotateY,
+          transformStyle: 'preserve-3d',
         }}
       >
         {/* Tilted Floating CodeNadi IDE Window Behind the Stack */}
-        <div className="hero-ide-card" aria-hidden="true">
+        <motion.div
+          className="hero-ide-card"
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="hero-ide-bar">
             <span className="ide-dot ide-dot-rose" />
             <span className="ide-dot ide-dot-amber" />
@@ -75,7 +87,7 @@ export function HeroIllustration() {
             <span className="ide-line w-50 c-cyan" />
             <span className="ide-line w-70 c-muted" />
           </div>
-        </div>
+        </motion.div>
 
         {/* Glowing Orbital Rings */}
         <div className="hero-3d-orbit-ring hero-orbit-left" aria-hidden="true" />
@@ -83,21 +95,18 @@ export function HeroIllustration() {
 
         {/* 3-Tier Stacked Isometric Glass Slabs (Emerald -> Cyan -> Purple) */}
         <div className="hero-3d-stack hero-stack-left">
-          {/* Bottom Violet/Purple Glass Slab */}
           <div className="slab-layer slab-bottom">
             <div className="slab-face slab-top slab-top-purple" />
             <div className="slab-face slab-left slab-left-purple" />
             <div className="slab-face slab-right slab-right-purple" />
           </div>
 
-          {/* Middle Electric Cyan Glass Slab */}
           <div className="slab-layer slab-middle">
             <div className="slab-face slab-top slab-top-lower" />
             <div className="slab-face slab-left slab-left-lower" />
             <div className="slab-face slab-right slab-right-lower" />
           </div>
 
-          {/* Top Luminous Emerald Glass Slab */}
           <div className="slab-layer slab-upper">
             <div className="slab-face slab-top slab-top-upper">
               <span className="slab-code">&lt;/&gt;</span>
@@ -107,31 +116,46 @@ export function HeroIllustration() {
           </div>
         </div>
 
-        {/* Right-Aligned Stacked Satellite Cards (matching reference) */}
-        <div className="hero-3d-chip chip-stack-trace">
+        {/* Right-Aligned Stacked Satellite Cards with staggered spring reveal */}
+        <motion.div
+          className="hero-3d-chip chip-stack-trace"
+          initial={{ opacity: 0, x: 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 24, delay: 0.12 }}
+        >
           <span className="chip-icon chip-icon-cyan">&lt;/&gt;</span>
           <div>
             <div className="chip-title">Trace</div>
             <div className="chip-sub">UI → Function → DB</div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="hero-3d-chip chip-stack-verify">
+        <motion.div
+          className="hero-3d-chip chip-stack-verify"
+          initial={{ opacity: 0, x: 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 24, delay: 0.22 }}
+        >
           <span className="chip-icon chip-icon-purple">▶</span>
           <div>
             <div className="chip-title">Verify</div>
             <div className="chip-sub">Live App Tests</div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="hero-3d-chip chip-stack-master">
+        <motion.div
+          className="hero-3d-chip chip-stack-master"
+          initial={{ opacity: 0, x: 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 24, delay: 0.32 }}
+        >
           <span className="chip-icon chip-icon-emerald">◎</span>
           <div>
             <div className="chip-title">Master</div>
             <div className="chip-sub">Interactive Viva</div>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

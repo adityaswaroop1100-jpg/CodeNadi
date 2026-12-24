@@ -1,3 +1,4 @@
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   compareScans,
@@ -24,6 +25,7 @@ import { ProjectOverview } from './components/ProjectOverview';
 import { ProjectPitchPanel } from './components/ProjectPitchPanel';
 import { ProofCardPanel } from './components/ProofCardPanel';
 import { PulseCards } from './components/PulseCards';
+import { PageStage, SPRING_SNAPPY } from './components/MotionPrimitives';
 import { ScanDirectoryView } from './components/ScanDirectoryView';
 import { SecurityExtrasPanel } from './components/SecurityExtrasPanel';
 import { Ambient3DOrbs, IsometricBadge3D } from './components/Spatial3D';
@@ -303,6 +305,7 @@ export function App() {
   const hasSupportedScan = Boolean(currentScan && currentScan.is_supported);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="saas-frame">
       <Ambient3DOrbs />
       {/* Left Collapsible Sidebar */}
@@ -333,77 +336,44 @@ export function App() {
           </div>
 
           <nav className="nav-list">
-            <button
-              type="button"
-              className={`nav-item ${primaryNav === 'home' ? 'active' : ''}`}
-              onClick={() => navTo('home')}
-            >
-              <span className="nav-item-left">
-                <Icon name="home" size={17} />
-                {!sidebarCollapsed && <span>Home</span>}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`nav-item ${primaryNav === 'scans' ? 'active' : ''}`}
-              onClick={() => navTo('scans')}
-            >
-              <span className="nav-item-left">
-                <Icon name="scans" size={17} />
-                {!sidebarCollapsed && <span>Scans</span>}
-              </span>
-              {!sidebarCollapsed && recentScans.length > 0 && (
-                <span className="nav-count">{recentScans.length}</span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              className={`nav-item ${primaryNav === 'playground' ? 'active' : ''}`}
-              onClick={() => navTo('playground')}
-            >
-              <span className="nav-item-left">
-                <Icon name="playground" size={17} />
-                {!sidebarCollapsed && <span>Playground</span>}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`nav-item ${primaryNav === 'quizzes' ? 'active' : ''}`}
-              onClick={() => navTo('quizzes')}
-            >
-              <span className="nav-item-left">
-                <Icon name="quizzes" size={17} />
-                {!sidebarCollapsed && <span>Quizzes</span>}
-              </span>
-              {!sidebarCollapsed && currentScan && (
-                <span className="nav-count">{currentScan.pulse_viva}</span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              className={`nav-item ${primaryNav === 'learn' ? 'active' : ''}`}
-              onClick={() => navTo('learn')}
-            >
-              <span className="nav-item-left">
-                <Icon name="learn" size={17} />
-                {!sidebarCollapsed && <span>Learn</span>}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`nav-item ${primaryNav === 'settings' ? 'active' : ''}`}
-              onClick={() => navTo('settings')}
-            >
-              <span className="nav-item-left">
-                <Icon name="settings" size={17} />
-                {!sidebarCollapsed && <span>Settings</span>}
-              </span>
-            </button>
+            {(
+              [
+                { id: 'home', label: 'Home', icon: 'home', badge: null },
+                { id: 'scans', label: 'Scans', icon: 'scans', badge: recentScans.length > 0 ? recentScans.length : null },
+                { id: 'playground', label: 'Playground', icon: 'playground', badge: null },
+                { id: 'quizzes', label: 'Quizzes', icon: 'quizzes', badge: currentScan ? currentScan.pulse_viva : null },
+                { id: 'learn', label: 'Learn', icon: 'learn', badge: null },
+                { id: 'settings', label: 'Settings', icon: 'settings', badge: null },
+              ] as const
+            ).map((item) => {
+              const isActive = primaryNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`nav-item ${isActive ? 'active' : ''}`}
+                  onClick={() => navTo(item.id)}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      className="nav-active-pill"
+                      transition={SPRING_SNAPPY}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="nav-item-left" style={{ position: 'relative', zIndex: 1 }}>
+                    <Icon name={item.icon} size={17} />
+                    {!sidebarCollapsed && <span>{item.label}</span>}
+                  </span>
+                  {!sidebarCollapsed && item.badge !== null && (
+                    <span className="nav-count" style={{ position: 'relative', zIndex: 1 }}>
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </nav>
         </div>
 
@@ -619,6 +589,9 @@ export function App() {
               </div>
             </section>
           )}
+
+          <AnimatePresence mode="wait">
+          <PageStage pageKey={primaryNav}>
 
           {/* PAGE 1: HOME */}
           {primaryNav === 'home' && (
@@ -1280,9 +1253,12 @@ export function App() {
               </section>
             </div>
           )}
+          </PageStage>
+          </AnimatePresence>
         </main>
       </div>
     </div>
+    </MotionConfig>
   );
 }
 

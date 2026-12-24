@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { ScanResponse } from '../types';
 import { HeroIllustration } from './HeroIllustration';
+import { SpringSection, StaggerContainer, StaggerItem } from './MotionPrimitives';
 import { Tilt3DCard } from './Spatial3D';
 import { Icon, StatusPill } from './ui';
 
@@ -82,7 +83,7 @@ export function HomeView({
   return (
     <div>
       {/* 1. Hero (compact so the scanner sits completely above the fold) */}
-      <section className="hero-banner" style={{ padding: '22px 26px', marginBottom: 16 }}>
+      <SpringSection className="hero-banner" style={{ padding: '22px 26px', marginBottom: 16 }} delay={0.02}>
         <div>
           <div className="hero-badge">
             <Icon name="spark" size={13} />
@@ -106,10 +107,10 @@ export function HomeView({
           </div>
         </div>
         <HeroIllustration />
-      </section>
+      </SpringSection>
 
       {/* 2. Repository Scanner — Primary Action, Above the Fold */}
-      <section className="card scanner-card">
+      <SpringSection className="card scanner-card" delay={0.08}>
         <div className="scanner-watermark" aria-hidden="true">
           <Icon name="github" size={110} />
         </div>
@@ -217,7 +218,7 @@ export function HomeView({
           </div>
         </form>
         {scanError && <div className="error-box">{scanError}</div>}
-      </section>
+      </SpringSection>
 
       {/* 3. Three Workflow Cards */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
@@ -239,7 +240,8 @@ export function HomeView({
         </button>
       </div>
 
-      <section className="workflow-grid">
+      <StaggerContainer className="workflow-grid" delayChildren={0.12} staggerChildren={0.07}>
+        <StaggerItem>
         <Tilt3DCard
           as="button"
           className="workflow-card workflow-card-cyan workflow-card-illustrated"
@@ -272,7 +274,9 @@ export function HomeView({
             <rect x="20" y="63" width="30" height="4" rx="2" fill="#94a3b8" opacity="0.6" />
           </svg>
         </Tilt3DCard>
+        </StaggerItem>
 
+        <StaggerItem>
         <Tilt3DCard
           as="button"
           className="workflow-card workflow-card-purple workflow-card-illustrated"
@@ -305,7 +309,9 @@ export function HomeView({
             <path d="M 72 50 L 76 54 L 84 46" fill="none" stroke="#42ff9e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </Tilt3DCard>
+        </StaggerItem>
 
+        <StaggerItem>
         <Tilt3DCard
           as="button"
           className="workflow-card workflow-card-emerald workflow-card-illustrated"
@@ -340,7 +346,8 @@ export function HomeView({
             <rect x="42" y="60" width="40" height="4" rx="2" fill="#a7f3d0" opacity="0.7" />
           </svg>
         </Tilt3DCard>
-      </section>
+        </StaggerItem>
+      </StaggerContainer>
 
       {/* 4. Recent Scans & Real Activity */}
       <section className="home-bottom-grid">

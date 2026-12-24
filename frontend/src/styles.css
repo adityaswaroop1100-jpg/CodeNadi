@@ -2590,3 +2590,35 @@ span code {
     0 6px 18px rgba(0, 230, 118, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
+
+
+/* Framer Motion layoutId Sliding Sidebar Active Pill */
+.nav-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-item.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.nav-active-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(0, 230, 118, 0.26), rgba(0, 230, 118, 0.06));
+  border: 1px solid rgba(0, 230, 118, 0.55);
+  box-shadow: inset 3px 0 0 var(--emerald), 0 0 18px rgba(0, 230, 118, 0.16);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.workflow-grid > div {
+  display: flex;
+}
+
+.workflow-grid > div > .workflow-card {
+  width: 100%;
+}
