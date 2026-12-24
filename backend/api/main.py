@@ -713,7 +713,7 @@ def _execute_scan_pipeline(
             "fix_prompt": sf.fix_prompt,
             "description": sf.description,
         }
-        for sf in security_findings
+        for sf in extra_findings
     ]
 
     return ScanResponse(
