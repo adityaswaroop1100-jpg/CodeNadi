@@ -154,6 +154,20 @@ def _get_or_create_workspace_uid(
     return new_uid
 
 
+def _ensure_user_exists(conn: Any, user: dict | None) -> None:
+    """Ensure user['uid'] exists in users table (handles ephemeral serverless SQLite containers)."""
+    if user is None or "uid" not in user:
+        return
+    uid = int(user["uid"])
+    row = conn.execute("SELECT id FROM users WHERE id = ? LIMIT 1", (uid,)).fetchone()
+    if row is None:
+        conn.execute(
+            "INSERT INTO users (id, github_id, username, settings_json) VALUES (?, ?, ?, '{}')",
+            (uid, f"anon:{uid}:{uuid.uuid4().hex[:8]}", str(user.get("usr") or "guest")),
+        )
+        conn.commit()
+
+
 def _assert_scan_access(
     conn: Any,
     scan_id: int,
@@ -776,6 +790,7 @@ def create_scan(
     if effective_user is None and not settings.auth_required:
         ws_uid = _get_or_create_workspace_uid(conn, settings, None, codenadi_workspace, response)
         effective_user = {"uid": ws_uid, "usr": "guest"}
+    _ensure_user_exists(conn, effective_user)
     return _execute_scan_pipeline(payload, conn, settings, effective_user)
 
 
