@@ -1,14 +1,106 @@
 """Safe, non-executing shallow git cloner."""
 
 import hashlib
+import io
 import os
+import re
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
+
+import httpx
 
 
 class CloneError(RuntimeError):
     """Raised when cloning fails or exceeds safety limits."""
+
+
+def _parse_github_owner_repo(repo_url: str) -> tuple[str, str] | None:
+    m = re.match(
+        r"^https?://(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$",
+        repo_url.strip(),
+    )
+    if not m:
+        return None
+    return m.group(1), m.group(2)
+
+
+def _download_github_zipball(
+    repo_url: str,
+    dest_dir: Path,
+    timeout_seconds: int = 120,
+    max_repo_mb: int = 500,
+) -> Path:
+    """Fallback for serverless environments without git: fetch public GitHub zipball via HTTPS."""
+    parsed = _parse_github_owner_repo(repo_url)
+    if not parsed:
+        raise CloneError(
+            "git binary is unavailable and repository URL is not a standard public GitHub URL."
+        )
+    owner, repo = parsed
+    zip_url = f"https://api.github.com/repos/{owner}/{repo}/zipball"
+    headers = {
+        "User-Agent": "CodeNadi/1.0",
+        "Accept": "application/vnd.github+json",
+    }
+    try:
+        with httpx.Client(follow_redirects=True, timeout=min(timeout_seconds, 60)) as client:
+            resp = client.get(zip_url, headers=headers)
+    except httpx.HTTPError as exc:
+        raise CloneError(f"Failed to download GitHub archive: {exc}") from exc
+
+    if resp.status_code != 200:
+        raise CloneError(
+            f"Failed to download GitHub repository archive (HTTP {resp.status_code}). "
+            "Make sure the repository is public and the URL is correct."
+        )
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest_resolved = dest_dir.resolve()
+    total_bytes = 0
+    max_bytes = max_repo_mb * 1024 * 1024
+    commit_sha: str | None = None
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+            names = zf.namelist()
+            if names:
+                top = names[0].split("/", 1)[0]
+                sha_match = re.search(r"-([0-9a-f]{7,40})$", top)
+                if sha_match:
+                    commit_sha = sha_match.group(1)
+
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                parts = info.filename.split("/", 1)
+                rel = parts[1] if len(parts) > 1 else parts[0]
+                if not rel:
+                    continue
+                target = (dest_dir / rel).resolve()
+                if not str(target).startswith(str(dest_resolved) + os.sep):
+                    continue
+                total_bytes += info.file_size
+                if total_bytes > max_bytes:
+                    shutil.rmtree(dest_dir, ignore_errors=True)
+                    raise CloneError(
+                        f"Repository archive size exceeds the {max_repo_mb} MB limit."
+                    )
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(info, "r") as src, open(target, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+    except zipfile.BadZipFile as exc:
+        shutil.rmtree(dest_dir, ignore_errors=True)
+        raise CloneError("Downloaded GitHub archive is invalid.") from exc
+
+    if commit_sha:
+        try:
+            (dest_dir / ".codenadi_commit_sha").write_text(commit_sha, encoding="utf-8")
+        except OSError:
+            pass
+
+    return dest_dir
 
 
 def _dir_size_bytes(path: Path) -> int:
@@ -35,6 +127,14 @@ def clone_repository(
     if dest_dir.exists():
         shutil.rmtree(dest_dir, ignore_errors=True)
     dest_dir.parent.mkdir(parents=True, exist_ok=True)
+
+    if shutil.which("git") is None:
+        return _download_github_zipball(
+            repo_url=repo_url,
+            dest_dir=dest_dir,
+            timeout_seconds=timeout_seconds,
+            max_repo_mb=max_repo_mb,
+        )
 
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
@@ -85,6 +185,14 @@ def clone_repository(
 
 def get_commit_sha(repo_dir: Path) -> str | None:
     """Return the checked-out HEAD commit SHA for repo_dir, or None if not a git repo."""
+    marker = repo_dir / ".codenadi_commit_sha"
+    if marker.exists():
+        try:
+            val = marker.read_text(encoding="utf-8").strip()
+            if val:
+                return val
+        except OSError:
+            pass
     try:
         proc = subprocess.run(
             ["git", "-c", "core.hooksPath=/dev/null", "-C", str(repo_dir), "rev-parse", "HEAD"],

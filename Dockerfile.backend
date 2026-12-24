@@ -13,8 +13,8 @@ RUN curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/git
     | tar -xz -C /usr/local/bin gitleaks
 
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && \
+COPY requirements.txt requirements-full.txt ./
+RUN pip install --no-cache-dir -r requirements-full.txt && \
     playwright install --with-deps chromium
 
 COPY backend/ backend/

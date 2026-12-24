@@ -1,13 +1,20 @@
 """Application settings loaded from environment variables."""
 
+import os
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/codenadi.db"
+    return "sqlite:///./codenadi.db"
 
 
 class Settings(BaseSettings):
     """Runtime configuration for CodeNadi."""
 
-    database_url: str = "sqlite:///./codenadi.db"
+    database_url: str = _default_database_url()
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
     codenadi_allow_local_test_targets: bool = False

@@ -4,7 +4,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:  # pragma: no cover - serverless environments without Playwright
+    sync_playwright = None  # type: ignore[assignment]
 
 from backend.tester.planner import PlannedFlow
 
@@ -236,8 +239,51 @@ def run_test_flows(
     screenshot_dir.mkdir(parents=True, exist_ok=True)
     results: list[FlowTestResult] = []
 
-    with sync_playwright() as p:
+    if sync_playwright is None:
+        return [
+            FlowTestResult(
+                feature_id=f.feature_id,
+                flow_name=f.flow_name,
+                result="not tested by design" if f.skip_reason else "untested",
+                evidence_label="Found in code",
+                error_message=f.skip_reason
+                or "Playwright browser runtime is unavailable in serverless hosting. Run locally or via Docker for live browser tests.",
+            )
+            for f in flows
+        ]
+
+    try:
+        pw_cm = sync_playwright()
+        p = pw_cm.__enter__()
+    except Exception as exc:
+        return [
+            FlowTestResult(
+                feature_id=f.feature_id,
+                flow_name=f.flow_name,
+                result="not tested by design" if f.skip_reason else "untested",
+                evidence_label="Found in code",
+                error_message=f.skip_reason or f"Playwright browser unavailable: {exc}",
+            )
+            for f in flows
+        ]
+
+    try:
         browser = p.chromium.launch(headless=True)
+    except Exception as exc:
+        pw_cm.__exit__(None, None, None)
+        return [
+            FlowTestResult(
+                feature_id=f.feature_id,
+                flow_name=f.flow_name,
+                result="not tested by design" if f.skip_reason else "untested",
+                evidence_label="Found in code",
+                error_message=f.skip_reason
+                or f"Chromium browser binary is not installed on this host ({exc}). Run locally or via Docker for live browser tests.",
+            )
+            for f in flows
+        ]
+
+    try:
         context = browser.new_context()
         page = context.new_page()
         page.set_default_timeout(timeout_ms)
@@ -280,5 +326,7 @@ def run_test_flows(
         finally:
             context.close()
             browser.close()
+    finally:
+        pw_cm.__exit__(None, None, None)
 
     return results
