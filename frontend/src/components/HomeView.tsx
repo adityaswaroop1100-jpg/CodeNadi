@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { ScanResponse } from '../types';
 import { HeroIllustration } from './HeroIllustration';
+import { Tilt3DCard } from './Spatial3D';
 import { Icon, StatusPill } from './ui';
 
 interface HomeViewProps {
@@ -239,8 +240,8 @@ export function HomeView({
       </div>
 
       <section className="workflow-grid">
-        <button
-          type="button"
+        <Tilt3DCard
+          as="button"
           className="workflow-card workflow-card-cyan workflow-card-illustrated"
           onClick={() => onNavigate('scans')}
         >
@@ -270,10 +271,10 @@ export function HomeView({
             <rect x="26" y="53" width="42" height="4" rx="2" fill="#c4a1ff" opacity="0.85" />
             <rect x="20" y="63" width="30" height="4" rx="2" fill="#94a3b8" opacity="0.6" />
           </svg>
-        </button>
+        </Tilt3DCard>
 
-        <button
-          type="button"
+        <Tilt3DCard
+          as="button"
           className="workflow-card workflow-card-purple workflow-card-illustrated"
           onClick={() => onNavigate('playground')}
         >
@@ -303,10 +304,10 @@ export function HomeView({
             <circle cx="78" cy="50" r="13" fill="rgba(0, 230, 118, 0.18)" stroke="#42ff9e" strokeWidth="1.6" />
             <path d="M 72 50 L 76 54 L 84 46" fill="none" stroke="#42ff9e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </button>
+        </Tilt3DCard>
 
-        <button
-          type="button"
+        <Tilt3DCard
+          as="button"
           className="workflow-card workflow-card-emerald workflow-card-illustrated"
           onClick={() => onNavigate('quizzes')}
         >
@@ -338,7 +339,7 @@ export function HomeView({
             <path d="M 27 62 L 29.5 64.5 L 34 59.5" fill="none" stroke="#42ff9e" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             <rect x="42" y="60" width="40" height="4" rx="2" fill="#a7f3d0" opacity="0.7" />
           </svg>
-        </button>
+        </Tilt3DCard>
       </section>
 
       {/* 4. Recent Scans & Real Activity */}

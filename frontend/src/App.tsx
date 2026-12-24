@@ -26,6 +26,7 @@ import { ProofCardPanel } from './components/ProofCardPanel';
 import { PulseCards } from './components/PulseCards';
 import { ScanDirectoryView } from './components/ScanDirectoryView';
 import { SecurityExtrasPanel } from './components/SecurityExtrasPanel';
+import { Ambient3DOrbs, IsometricBadge3D } from './components/Spatial3D';
 import { Icon, StatusPill } from './components/ui';
 import { VivaPanel } from './components/VivaPanel';
 import type {
@@ -303,6 +304,7 @@ export function App() {
 
   return (
     <div className="saas-frame">
+      <Ambient3DOrbs />
       {/* Left Collapsible Sidebar */}
       <aside
         className={`saas-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}
@@ -771,30 +773,33 @@ export function App() {
                       Test traced user flows against your live deployed URL, verify HTTP 2xx responses and visible UI changes, and catch console errors automatically.
                     </p>
                   </div>
-                  {recentScans.some((s) => s.status === 'completed') && (
-                    <div style={{ minWidth: 220 }}>
-                      <label className="pulse-label" htmlFor="playground-scan-select" style={{ display: 'block', marginBottom: 6 }}>
-                        Active Project
-                      </label>
-                      <select
-                        id="playground-scan-select"
-                        className="input"
-                        value={currentScan?.scan_id ?? ''}
-                        onChange={(e) => {
-                          const id = Number(e.target.value);
-                          if (id) loadScanDetails(id, 'playground');
-                        }}
-                      >
-                        {recentScans
-                          .filter((s) => s.status === 'completed')
-                          .map((s) => (
-                            <option key={s.scan_id} value={s.scan_id}>
-                              #{s.scan_id} · {s.repo_url.split('/').slice(-1)[0].replace(/\.git$/, '')}
-                            </option>
-                          ))}
-                      </select>
-                    </div>
-                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+                    <IsometricBadge3D variant="playground" />
+                    {recentScans.some((s) => s.status === 'completed') && (
+                      <div style={{ minWidth: 220 }}>
+                        <label className="pulse-label" htmlFor="playground-scan-select" style={{ display: 'block', marginBottom: 6 }}>
+                          Active Project
+                        </label>
+                        <select
+                          id="playground-scan-select"
+                          className="input"
+                          value={currentScan?.scan_id ?? ''}
+                          onChange={(e) => {
+                            const id = Number(e.target.value);
+                            if (id) loadScanDetails(id, 'playground');
+                          }}
+                        >
+                          {recentScans
+                            .filter((s) => s.status === 'completed')
+                            .map((s) => (
+                              <option key={s.scan_id} value={s.scan_id}>
+                                #{s.scan_id} · {s.repo_url.split('/').slice(-1)[0].replace(/\.git$/, '')}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </section>
 
@@ -837,30 +842,33 @@ export function App() {
                       Answer graph-backed multiple-choice and rubric-graded questions generated directly from your repository&apos;s buttons, functions, and tables.
                     </p>
                   </div>
-                  {recentScans.some((s) => s.status === 'completed') && (
-                    <div style={{ minWidth: 220 }}>
-                      <label className="pulse-label" htmlFor="quiz-scan-select" style={{ display: 'block', marginBottom: 6 }}>
-                        Active Project
-                      </label>
-                      <select
-                        id="quiz-scan-select"
-                        className="input"
-                        value={currentScan?.scan_id ?? ''}
-                        onChange={(e) => {
-                          const id = Number(e.target.value);
-                          if (id) loadScanDetails(id, 'quizzes');
-                        }}
-                      >
-                        {recentScans
-                          .filter((s) => s.status === 'completed')
-                          .map((s) => (
-                            <option key={s.scan_id} value={s.scan_id}>
-                              #{s.scan_id} · {s.repo_url.split('/').slice(-1)[0].replace(/\.git$/, '')}
-                            </option>
-                          ))}
-                      </select>
-                    </div>
-                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+                    <IsometricBadge3D variant="quizzes" />
+                    {recentScans.some((s) => s.status === 'completed') && (
+                      <div style={{ minWidth: 220 }}>
+                        <label className="pulse-label" htmlFor="quiz-scan-select" style={{ display: 'block', marginBottom: 6 }}>
+                          Active Project
+                        </label>
+                        <select
+                          id="quiz-scan-select"
+                          className="input"
+                          value={currentScan?.scan_id ?? ''}
+                          onChange={(e) => {
+                            const id = Number(e.target.value);
+                            if (id) loadScanDetails(id, 'quizzes');
+                          }}
+                        >
+                          {recentScans
+                            .filter((s) => s.status === 'completed')
+                            .map((s) => (
+                              <option key={s.scan_id} value={s.scan_id}>
+                                #{s.scan_id} · {s.repo_url.split('/').slice(-1)[0].replace(/\.git$/, '')}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </section>
 
@@ -909,7 +917,8 @@ export function App() {
                         : 'Every scan turns your repository into a verifiable code graph, runs safe live browser checks, and generates a Viva quiz & pitch—with zero execution of your repo code.'}
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <IsometricBadge3D variant="learn" />
                     {recentScans.some((s) => s.status === 'completed') && (
                       <div style={{ minWidth: 210 }}>
                         <label className="pulse-label" htmlFor="learn-scan-select" style={{ display: 'block', marginBottom: 6 }}>
@@ -1110,9 +1119,12 @@ export function App() {
                       Manage your GitHub session, inspect CodeNadi&apos;s deterministic analysis engine, and review privacy &amp; retention guardrails.
                     </p>
                   </div>
-                  <StatusPill tone={authUser ? 'emerald' : 'cyan'}>
-                    {authUser ? `Signed in: ${authUser.usr}` : 'Local Workspace Mode'}
-                  </StatusPill>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+                    <IsometricBadge3D variant="settings" />
+                    <StatusPill tone={authUser ? 'emerald' : 'cyan'}>
+                      {authUser ? `Signed in: ${authUser.usr}` : 'Local Workspace Mode'}
+                    </StatusPill>
+                  </div>
                 </div>
               </section>
 

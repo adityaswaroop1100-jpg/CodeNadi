@@ -23,8 +23,13 @@ export function HeroIllustration() {
       onMouseMove={handleMove}
       onMouseLeave={resetTilt}
     >
-      {/* Volumetric emerald/cyan/violet aurora */}
+      {/* Volumetric emerald/cyan/violet aurora + holographic floor & floating particles */}
       <div className="hero-3d-aurora" aria-hidden="true" />
+      <div className="hero-3d-holo-floor" aria-hidden="true" />
+      <span className="hero-spark-dot sd-1" aria-hidden="true" />
+      <span className="hero-spark-dot sd-2" aria-hidden="true" />
+      <span className="hero-spark-dot sd-3" aria-hidden="true" />
+      <span className="hero-spark-dot sd-4" aria-hidden="true" />
 
       {/* Curved glowing connector paths from 3D stack to satellite chips */}
       <svg className="hero-3d-beams" viewBox="0 0 470 250" aria-hidden="true">

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ScanResponse } from '../types';
+import { IsometricBadge3D } from './Spatial3D';
 import { Icon, StatusPill } from './ui';
 
 interface ScanDirectoryViewProps {
@@ -49,10 +50,13 @@ export function ScanDirectoryView({ scans, onSelectScan, onNewScan }: ScanDirect
               Open any project below to inspect its summary, traced feature map, live browser checks, and security findings.
             </p>
           </div>
-          <button type="button" className="btn" onClick={onNewScan}>
-            <Icon name="plus" size={16} />
-            New Scan
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+            <IsometricBadge3D variant="scans" />
+            <button type="button" className="btn btn-pill" onClick={onNewScan}>
+              <Icon name="plus" size={16} />
+              New Scan
+            </button>
+          </div>
         </div>
       </section>
 
