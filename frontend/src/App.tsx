@@ -121,16 +121,29 @@ export function App() {
   }, []);
 
   const loadScanDetails = async (scanId: number, targetNav: PrimaryNav = 'scans') => {
+    const cached = recentScans.find((s) => s.scan_id === scanId) || (currentScan?.scan_id === scanId ? currentScan : null);
+    const fallbackGraph: ScanGraphResponse | null = cached
+      ? {
+          scan_id: cached.scan_id,
+          pulse_traced: cached.pulse_traced,
+          nodes: cached.graph_nodes || [],
+          edges: cached.graph_edges || [],
+          features: cached.features || [],
+          unresolved_guesses: cached.unresolved_guesses || [],
+        }
+      : null;
+
     const [scanData, graphData, testsData, findingsData] = await Promise.all([
-      getScan(scanId),
-      getScanGraph(scanId),
-      getLiveTests(scanId),
-      getScanFindings(scanId),
+      getScan(scanId).catch(() => cached),
+      getScanGraph(scanId).catch(() => fallbackGraph),
+      getLiveTests(scanId).catch(() => ({ test_runs: [] })),
+      getScanFindings(scanId).catch(() => ({ findings: cached?.findings || [] })),
     ]);
+    if (!scanData) return;
     setCurrentScan(scanData);
     setCurrentGraph(graphData);
     setTestRuns(testsData.test_runs || []);
-    setFindings(findingsData.findings || []);
+    setFindings(findingsData.findings || scanData.findings || []);
     setPrimaryNav(targetNav);
     setScanTab('overview');
     setMobileNavOpen(false);

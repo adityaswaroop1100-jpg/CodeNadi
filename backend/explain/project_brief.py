@@ -109,13 +109,24 @@ def _humanize_identifier(name: str) -> str:
     return spaced or name
 
 
+_METADATA_BULLET_RE = re.compile(
+    r"^(?:developer|author|creator|maintained by|built by|created by|made by|license|contact|email|github|demo|live url|repo|repository|credits?)\s*:",
+    re.I,
+)
+_RAW_DOM_LABEL_RE = re.compile(
+    r"(?:^document\.|^window\.|^console\.|^localStorage\.|^sessionStorage\.|querySelector|getElementById|^[a-z]+[A-Z][a-zA-Z0-9]*(?:Btn|Button|El|Elem|Element|Input|Form|Card|Modal|Div|Ref)$)",
+)
+
+
 def _is_meaningful_label(label: str) -> bool:
-    cleaned = re.sub(r"\s*\(onClick\)|\s*\(onSubmit\)", "", label or "", flags=re.I).strip()
+    cleaned = _clean_ui_label(label)
     if len(cleaned) < 3 or len(cleaned) > 48:
         return False
     if _ICON_ONLY_RE.match(cleaned):
         return False
     if _GENERIC_CONTROL_RE.match(cleaned):
+        return False
+    if _RAW_DOM_LABEL_RE.search(cleaned):
         return False
     if re.match(r"^(?:interactive\s+)?\w*button$", cleaned, re.I):
         return False
@@ -123,7 +134,14 @@ def _is_meaningful_label(label: str) -> bool:
 
 
 def _clean_ui_label(label: str) -> str:
-    return re.sub(r"\s*\(onClick\)|\s*\(onSubmit\)", "", label or "", flags=re.I).strip()
+    cleaned = re.sub(
+        r"\s*\((?:onClick|onSubmit|click|submit|change|input|keydown|keyup|action)\)",
+        "",
+        label or "",
+        flags=re.I,
+    )
+    cleaned = _strip_emojis_and_urls(cleaned)
+    return cleaned.strip(" -–—:•")
 
 
 def _find_best_file(repo_dir: Path, names: tuple[str, ...]) -> Path | None:
@@ -226,6 +244,7 @@ def _extract_readme_info(repo_dir: Path) -> tuple[str, list[str], list[str]]:
             if (
                 len(b) >= 12
                 and not b.lower().startswith(("npm ", "git ", "cd ", "http", "live demo"))
+                and not _METADATA_BULLET_RE.search(b)
                 and not _BOILERPLATE_README_RE.search(b)
             ):
                 bullets.append(b)
@@ -375,7 +394,7 @@ def build_project_brief(
     seen_mods: set[str] = set()
     for comp_node in page_components:
         comp_name = str(comp_node.get("label", ""))
-        if not comp_name or comp_name in seen_mods:
+        if not comp_name or comp_name in seen_mods or comp_name.lower() in _NOISY_MOD_NAMES:
             continue
         seen_mods.add(comp_name)
         comp_feats = by_component.get(comp_name, [])
@@ -384,7 +403,7 @@ def build_project_brief(
 
         actions: list[str] = []
         for f in sample_pool:
-            lbl = _clean_ui_label(getattr(f, "ui_label", ""))
+            lbl = _format_action_label(getattr(f, "ui_label", ""))
             if _is_meaningful_label(lbl) and lbl not in actions:
                 actions.append(lbl)
             if len(actions) >= 4:
@@ -427,6 +446,67 @@ def build_project_brief(
         )
         if len(pages_and_modules) >= 6:
             break
+
+    # Fallback for Vanilla JS/HTML or multi-file repos where React component nodes are sparse:
+    # discover key source modules directly from traced files and directory structure.
+    if len(pages_and_modules) < 3 and repo_dir and repo_dir.exists():
+        by_file: dict[str, list[Any]] = {}
+        for feat in features:
+            fp = str(getattr(feat, "file_path", "") or "")
+            if fp:
+                by_file.setdefault(fp, []).append(feat)
+
+        candidate_files: list[tuple[int, str]] = []
+        for p in repo_dir.rglob("*"):
+            if not p.is_file():
+                continue
+            rel_parts = p.relative_to(repo_dir).parts
+            if any(seg in {"node_modules", ".git", "dist", "build", ".next", "__pycache__", ".venv", "tests", "test"} for seg in rel_parts):
+                continue
+            if p.suffix.lower() not in {".ts", ".tsx", ".js", ".jsx", ".html"}:
+                continue
+            rel_str = p.relative_to(repo_dir).as_posix()
+            stem = p.stem.lower()
+            if stem in {"vite.config", "tailwind.config", "postcss.config", "eslint.config", "jest.config"}:
+                continue
+            score = len(by_file.get(rel_str, [])) * 10 + (5 if p.suffix.lower() == ".html" else 0) + (3 if len(rel_parts) <= 3 else 0)
+            candidate_files.append((score, rel_str))
+
+        candidate_files.sort(key=lambda item: (-item[0], item[1]))
+        seen_paths = {m.file_path for m in pages_and_modules}
+        for _, rel_str in candidate_files:
+            if rel_str in seen_paths:
+                continue
+            p_obj = Path(rel_str)
+            human_name = _humanize_identifier(p_obj.stem if p_obj.stem.lower() != "index" else (p_obj.parent.name or "Main Screen")).title()
+            if human_name.lower() in seen_mods:
+                continue
+            seen_mods.add(human_name.lower())
+            seen_paths.add(rel_str)
+            file_feats = by_file.get(rel_str, [])
+            actions = []
+            for f in file_feats:
+                lbl = _format_action_label(getattr(f, "ui_label", ""))
+                if _is_meaningful_label(lbl) and lbl not in actions:
+                    actions.append(lbl)
+                if len(actions) >= 4:
+                    break
+            if p_obj.suffix.lower() == ".html":
+                role = f"Defines the main {human_name} screen markup and {len(file_feats)} interactive UI element(s)."
+            elif file_feats:
+                role = f"Implements {human_name} logic with {len(file_feats)} event handler(s)."
+            else:
+                role = f"Core {human_name} source module."
+            pages_and_modules.append(
+                ModuleSummary(
+                    name=human_name,
+                    file_path=rel_str,
+                    role=role,
+                    sample_actions=actions,
+                )
+            )
+            if len(pages_and_modules) >= 6:
+                break
 
     meaningful_actions: list[str] = []
     for f in sorted(features, key=lambda x: 0 if getattr(x, "evidence_label", "") != "Guess" else 1):
@@ -492,6 +572,49 @@ def build_project_brief(
         if len(tech_highlights) >= 7:
             break
 
+    # Detect native browser/platform APIs & languages when package.json deps are minimal
+    if len(tech_highlights) < 5 and repo_dir and repo_dir.exists():
+        sample_code = ""
+        scanned = 0
+        for p in repo_dir.rglob("*"):
+            if scanned >= 25:
+                break
+            if not p.is_file() or p.suffix.lower() not in {".js", ".ts", ".jsx", ".tsx", ".html"}:
+                continue
+            if any(seg in {"node_modules", ".git", "dist", "build", ".next"} for seg in p.relative_to(repo_dir).parts):
+                continue
+            try:
+                sample_code += "\n" + p.read_text(encoding="utf-8", errors="ignore")[:8192]
+                scanned += 1
+            except OSError:
+                pass
+
+        browser_signals = [
+            ("HTML5 Canvas 2D", r"getContext\s*\(\s*['\"]2d['\"]\s*\)|<canvas", "Renders real-time 2D graphics, animations, and interactive visuals in the browser."),
+            ("Web Audio API", r"AudioContext|webkitAudioContext", "Synthesizes and plays real-time sound effects and audio feedback."),
+            ("LocalStorage Persistence", r"localStorage\.(?:getItem|setItem)", "Saves user preferences, progress, or scores locally in the browser."),
+            ("REST / Fetch API", r"\bfetch\s*\(", "Communicates asynchronously with backend or external HTTP APIs."),
+        ]
+        for label, pattern, purpose in browser_signals:
+            if label not in seen_tech and re.search(pattern, sample_code):
+                seen_tech.add(label)
+                tech_highlights.append(TechHighlight(name=label, purpose=purpose))
+            if len(tech_highlights) >= 6:
+                break
+
+        lang_roles = {
+            "TypeScript": "Adds static typing across UI components and business logic.",
+            "JavaScript": "Drives interactive client-side logic, event handlers, and game/app state.",
+            "HTML": "Structures the application screens, layout, and interactive controls.",
+            "CSS": "Styles the visual theme, layout, and responsive animations.",
+            "Python": "Provides backend scripts, tooling, or server-side API logic.",
+            "SQL": "Defines relational database schema, tables, and migrations.",
+        }
+        for lang in languages:
+            if lang in lang_roles and lang not in seen_tech and len(tech_highlights) < 6:
+                seen_tech.add(lang)
+                tech_highlights.append(TechHighlight(name=lang, purpose=lang_roles[lang]))
+
     # Tagline (short 1-line) vs What It Does (rich non-repetitive explanation)
     inferred_overview = _infer_project_purpose(
         project_name=project_name,
@@ -531,27 +654,36 @@ def build_project_brief(
     what_it_does = "\n\n".join(p.strip() for p in what_parts if p.strip())
 
     # Natural, readable architecture walkthrough
+    is_react_app = any(fw in {"React", "Next.js"} for fw in frameworks)
+    ui_unit = "components" if is_react_app and component_nodes else "modules"
+    ui_count = len(component_nodes) if (is_react_app and component_nodes) else max(len(pages_and_modules), 1)
     how_parts = [
-        f"User Interface: {len(component_nodes)} components across {len(route_nodes) or 1} route(s) handle screen rendering and user input.",
+        f"User Interface: {ui_count} {ui_unit} across {len(route_nodes) or 1} route(s) handle screen rendering and user input.",
         f"Action & Logic Flow: CodeNadi traced {pulse_traced} of {len(features)} UI handlers directly to functions, navigation, or state updates in source files.",
     ]
     if table_names:
         how_parts.append(
             f"Data Persistence: Traced actions read and write live records in Supabase table(s): {', '.join(table_names)}."
         )
-    else:
+    elif is_react_app:
         how_parts.append(
             "State & Execution: User actions run client-side in React state with immediate feedback in the browser."
+        )
+    else:
+        how_parts.append(
+            "State & Execution: User actions run client-side in JavaScript browser state with immediate visual feedback."
         )
     how_it_works = "\n".join(how_parts)
 
     # Conversational, persuasive Hackathon Pitch (NOT a tech stack list)
     module_names = [m.name for m in pages_and_modules[:4]]
-    hook_line = (
-        f"Hi everyone, we built {project_name} — {tagline[0].lower() + tagline[1:] if len(tagline) > 1 else tagline}"
-        if tagline
-        else f"Hi everyone! We built {project_name}."
-    )
+    clean_tagline = tagline
+    if clean_tagline.lower().startswith(project_name.lower()):
+        clean_tagline = clean_tagline[len(project_name) :].lstrip(" -–—:")
+    if clean_tagline:
+        hook_line = f"Hi everyone, we built {project_name} — {clean_tagline[0].lower() + clean_tagline[1:] if len(clean_tagline) > 1 else clean_tagline}"
+    else:
+        hook_line = f"Hi everyone! We built {project_name}."
 
     if readme_paras:
         solution_line = readme_paras[0]
@@ -563,15 +695,18 @@ def build_project_brief(
     else:
         solution_line = inferred_overview
 
+    clean_pitch_actions = [_format_action_label(a) for a in meaningful_actions if _format_action_label(a)]
     if table_names:
         arch_line = (
             f"Every interaction is wired end-to-end from the UI to {', '.join(table_names)} in Supabase"
             + (f" across {len(pages_and_modules)} core screens." if pages_and_modules else ".")
         )
     else:
+        screen_count = len(pages_and_modules) or len(component_nodes) or 1
+        screen_word = "module" if not is_react_app else "screen"
         arch_line = (
-            f"Everything runs responsively in the browser across {len(pages_and_modules) or len(component_nodes)} interactive screens"
-            + (f", featuring {meaningful_actions[0]} and {meaningful_actions[1]}." if len(meaningful_actions) >= 2 else ".")
+            f"Everything runs responsively in the browser across {screen_count} core {screen_word}{'s' if screen_count != 1 else ''}"
+            + (f", featuring {clean_pitch_actions[0]} and {clean_pitch_actions[1]}." if len(clean_pitch_actions) >= 2 else ".")
         )
 
     findings_count = len(findings or [])
