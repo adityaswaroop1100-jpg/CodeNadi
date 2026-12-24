@@ -1,21 +1,22 @@
 :root {
   color-scheme: dark;
-  --bg: #03060c;
-  --bg-sidebar: #050911;
-  --bg-elevated: #090f1a;
-  --surface: #0b1220;
-  --surface-alt: #121c30;
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.3);
-  --text: #ffffff;
-  --muted: #a9bdd8;
+  --bg: #040711;
+  --bg-sidebar: rgba(6, 10, 20, 0.92);
+  --bg-elevated: rgba(11, 18, 32, 0.86);
+  --surface: rgba(12, 20, 36, 0.78);
+  --surface-solid: #0c1424;
+  --surface-alt: #142038;
+  --border: rgba(148, 163, 184, 0.15);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --text: #f8fbff;
+  --muted: #9eb4d0;
   --emerald: #00e676;
-  --emerald-bright: #34ff94;
+  --emerald-bright: #42ff9e;
   --cyan: #00d4ff;
-  --purple: #a855f7;
-  --violet: #c084fc;
+  --purple: #9b6dff;
+  --violet: #c4a1ff;
   --amber: #ffb800;
-  --rose: #ff4d6d;
+  --rose: #ff5478;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -30,15 +31,25 @@
   box-sizing: border-box;
 }
 
+input[type='checkbox'] {
+  accent-color: var(--emerald);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
 body {
   margin: 0;
   color: var(--text);
   min-height: 100vh;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 64% 46% at 78% 0%, rgba(0, 230, 118, 0.2), transparent 68%),
-    radial-gradient(ellipse 52% 40% at 12% 96%, rgba(0, 212, 255, 0.16), transparent 68%),
-    radial-gradient(ellipse 46% 36% at 92% 68%, rgba(168, 85, 247, 0.14), transparent 68%);
+    radial-gradient(ellipse 70% 50% at 78% -6%, rgba(0, 230, 118, 0.18), transparent 64%),
+    radial-gradient(ellipse 58% 46% at 8% 42%, rgba(0, 212, 255, 0.13), transparent 64%),
+    radial-gradient(ellipse 55% 48% at 90% 92%, rgba(124, 58, 237, 0.17), transparent 64%),
+    radial-gradient(rgba(148, 163, 184, 0.085) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+  background-attachment: fixed;
 }
 
 /* SaaS Frame */
@@ -49,17 +60,18 @@ body {
 
 /* Collapsible Left Sidebar */
 .saas-sidebar {
-  width: 244px;
+  width: 248px;
   flex-shrink: 0;
   background:
-    radial-gradient(circle at 12% 88%, rgba(0, 230, 118, 0.28), transparent 44%),
-    radial-gradient(circle at 86% 10%, rgba(0, 212, 255, 0.12), transparent 38%),
+    radial-gradient(circle at 12% 88%, rgba(0, 230, 118, 0.22), transparent 46%),
+    radial-gradient(circle at 86% 8%, rgba(0, 212, 255, 0.12), transparent 40%),
     var(--bg-sidebar);
-  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  backdrop-filter: blur(18px);
+  border-right: 1px solid rgba(148, 163, 184, 0.13);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 16px 12px;
+  padding: 18px 13px;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -361,18 +373,22 @@ body {
 /* Hero Section */
 .hero-banner {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1.12fr 0.88fr;
   gap: 24px;
   align-items: center;
   padding: 26px 28px;
-  border-radius: 16px;
-  border: 1px solid rgba(0, 230, 118, 0.38);
+  border-radius: 18px;
+  border: 1px solid rgba(0, 230, 118, 0.34);
   background:
-    radial-gradient(circle at 78% 48%, rgba(0, 230, 118, 0.28), transparent 52%),
-    radial-gradient(circle at 18% 18%, rgba(0, 212, 255, 0.16), transparent 46%),
-    linear-gradient(135deg, #091220, #050912);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(52, 255, 148, 0.14);
-  margin-bottom: 24px;
+    radial-gradient(circle at 82% 46%, rgba(0, 230, 118, 0.24), transparent 54%),
+    radial-gradient(circle at 18% 12%, rgba(0, 212, 255, 0.16), transparent 48%),
+    radial-gradient(circle at 50% 100%, rgba(124, 58, 237, 0.14), transparent 55%),
+    linear-gradient(135deg, rgba(11, 19, 34, 0.92), rgba(6, 11, 22, 0.94));
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  margin-bottom: 20px;
 }
 
 .hero-badge {
@@ -473,9 +489,69 @@ body {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 92% 45%, rgba(0, 230, 118, 0.2), transparent 55%),
-    linear-gradient(180deg, #0b1424, #070d18);
-  border-color: rgba(0, 230, 118, 0.32);
+    radial-gradient(circle at 92% 35%, rgba(0, 230, 118, 0.18), transparent 54%),
+    radial-gradient(circle at 10% 100%, rgba(0, 212, 255, 0.1), transparent 50%),
+    linear-gradient(180deg, rgba(13, 22, 40, 0.9), rgba(8, 14, 26, 0.92));
+  backdrop-filter: blur(14px);
+  border-color: rgba(0, 230, 118, 0.36);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.44),
+    0 0 0 1px rgba(0, 230, 118, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.ownership-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(5, 10, 20, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.87rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ownership-box:hover {
+  border-color: rgba(0, 230, 118, 0.45);
+}
+
+.ownership-box.confirmed {
+  border-color: rgba(0, 230, 118, 0.55);
+  background: rgba(0, 230, 118, 0.09);
+}
+
+.ownership-box.needs-check {
+  border-color: rgba(255, 184, 0, 0.55);
+  background: rgba(255, 184, 0, 0.08);
+  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.12);
+}
+
+.scanner-steps-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+
+.scanner-step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.scanner-step-chip.done {
+  background: rgba(0, 230, 118, 0.14);
+  border-color: rgba(0, 230, 118, 0.38);
+  color: var(--emerald-bright);
 }
 
 .scanner-watermark {
@@ -545,8 +621,9 @@ body {
 /* Shared Cards, Inputs, Buttons, Pills */
 .card {
   background: var(--surface);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 20px 22px;
   margin-bottom: 18px;
 }
@@ -1772,9 +1849,9 @@ span code {
 
 /* Final Visibility & UX Polish */
 .saas-topbar {
-  backdrop-filter: blur(12px);
-  background: rgba(5, 9, 17, 0.92);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  backdrop-filter: blur(16px);
+  background: rgba(6, 10, 20, 0.82);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
 }
 
 .input-with-icon {

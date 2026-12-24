@@ -108,30 +108,34 @@ export function HomeView({
       </section>
 
       {/* 2. Repository Scanner — Primary Action, Above the Fold */}
-      <section
-        className="card scanner-card"
-        style={{
-          borderColor: 'rgba(34, 197, 94, 0.36)',
-          boxShadow: '0 0 0 1px rgba(34, 197, 94, 0.12), 0 14px 32px rgba(0, 0, 0, 0.3)',
-        }}
-      >
+      <section className="card scanner-card">
         <div className="scanner-watermark" aria-hidden="true">
           <Icon name="github" size={110} />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14, position: 'relative', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12, position: 'relative', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div className="brand-mark" style={{ background: 'rgba(34, 197, 94, 0.14)', borderColor: 'rgba(34, 197, 94, 0.4)', color: 'var(--emerald-bright)' }}>
+            <div className="brand-mark" style={{ background: 'rgba(0, 230, 118, 0.16)', borderColor: 'rgba(0, 230, 118, 0.45)', color: 'var(--emerald-bright)' }}>
               <Icon name="github" size={18} />
             </div>
             <div>
-              <div className="section-tag" style={{ color: 'var(--emerald-bright)' }}>Step 1 · Paste Repository Link</div>
-              <h3 style={{ margin: '2px 0 0', fontSize: '1.16rem' }}>Scan a Repository</h3>
+              <div className="section-tag" style={{ color: 'var(--emerald-bright)' }}>Repository Scanner</div>
+              <h3 style={{ margin: '2px 0 0', fontSize: '1.18rem' }}>Scan a GitHub Project</h3>
             </div>
           </div>
-          <span className="pill" style={{ fontSize: '0.76rem' }}>
-            Static parsing only · Zero code execution
+          <StatusPill tone="emerald">Static parsing only · Zero code execution</StatusPill>
+        </div>
+
+        <div className="scanner-steps-bar" aria-label="Scan progress steps">
+          <span className={`scanner-step-chip ${repoUrl.trim() ? 'done' : ''}`}>
+            {repoUrl.trim() ? '✓' : '1'} Paste GitHub URL
           </span>
+          <span>→</span>
+          <span className={`scanner-step-chip ${ownershipConfirmed ? 'done' : ''}`}>
+            {ownershipConfirmed ? '✓' : '2'} Confirm ownership
+          </span>
+          <span>→</span>
+          <span className="scanner-step-chip">3 Inspect Feature Map &amp; Viva</span>
         </div>
 
         <form onSubmit={onStartScan} className="form-grid" style={{ position: 'relative' }}>
@@ -140,7 +144,7 @@ export function HomeView({
               <label className="subtitle" htmlFor="repo-url" style={{ color: 'var(--text)', fontWeight: 600 }}>
                 Public GitHub Repository URL *
               </label>
-              <div className="input-with-icon" style={{ borderColor: 'rgba(34, 197, 94, 0.35)' }}>
+              <div className="input-with-icon" style={{ borderColor: repoUrl.trim() ? 'rgba(0, 230, 118, 0.5)' : 'rgba(0, 230, 118, 0.3)' }}>
                 <Icon name="code" size={15} />
                 <input
                   ref={repoInputRef}
@@ -174,17 +178,27 @@ export function HomeView({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', cursor: 'pointer' }}>
+            <label
+              className={`ownership-box ${
+                ownershipConfirmed
+                  ? 'confirmed'
+                  : repoUrl.trim()
+                  ? 'needs-check'
+                  : ''
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={ownershipConfirmed}
                 onChange={(e) => onOwnershipChange(e.target.checked)}
               />
-              <span>I confirm I own this project and have permission to scan and test it.</span>
+              <span>
+                I confirm I own this project and have permission to scan and test it.
+              </span>
             </label>
 
             <button className="btn" type="submit" disabled={scanning || !ownershipConfirmed}>
-              {scanning ? 'Cloning & Tracing…' : 'Scan Project'}
+              {scanning ? 'Cloning & Tracing…' : 'Scan Project →'}
             </button>
           </div>
         </form>
@@ -285,7 +299,17 @@ export function HomeView({
           </div>
 
           {uniqueRecentScans.length === 0 ? (
-            <p className="subtitle">No scans recorded yet. Submit a repository above to get started.</p>
+            <div className="empty-state" style={{ padding: '24px 16px' }}>
+              <Icon name="scans" size={22} />
+              <div style={{ fontWeight: 600, color: 'var(--text)', fontSize: '0.92rem' }}>No scans in this workspace yet</div>
+              <p className="subtitle" style={{ margin: 0, maxWidth: 320, fontSize: '0.82rem' }}>
+                Paste any public GitHub repo above or try a quick demo to see Feature Maps, Live Tests, and Viva quizzes.
+              </p>
+              <button type="button" className="btn btn-secondary" style={{ marginTop: 8, padding: '7px 14px', fontSize: '0.82rem' }} onClick={onTryDemo}>
+                <Icon name="play" size={13} />
+                Load Demo Project
+              </button>
+            </div>
           ) : (
             uniqueRecentScans.map((s) => {
               const name = s.repo_url.split('/').slice(-1)[0].replace(/\.git$/, '') || s.repo_url;

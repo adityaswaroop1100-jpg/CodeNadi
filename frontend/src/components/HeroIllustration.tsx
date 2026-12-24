@@ -31,16 +31,16 @@ export function HeroIllustration() {
       <svg className="hero-3d-beams" viewBox="0 0 430 240" aria-hidden="true">
         <defs>
           <linearGradient id="beamCyan" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#22c55e" stopOpacity="0.25" />
+            <stop offset="0%" stopColor="#00d4ff" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#00e676" stopOpacity="0.3" />
           </linearGradient>
           <linearGradient id="beamPurple" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#a855f7" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.25" />
+            <stop offset="0%" stopColor="#9b6dff" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#00d4ff" stopOpacity="0.3" />
           </linearGradient>
           <linearGradient id="beamEmerald" x1="100%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stopColor="#4ade80" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.25" />
+            <stop offset="0%" stopColor="#42ff9e" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#00d4ff" stopOpacity="0.3" />
           </linearGradient>
         </defs>
         <path d="M 122 52 L 178 96" fill="none" stroke="url(#beamCyan)" strokeWidth="1.4" className="svg-flow-line" />
