@@ -162,12 +162,22 @@ export function App() {
       });
       setCurrentScan(scan);
       if (scan.is_supported) {
+        const inlineGraph: ScanGraphResponse = {
+          scan_id: scan.scan_id,
+          pulse_traced: scan.pulse_traced,
+          nodes: scan.graph_nodes || [],
+          edges: scan.graph_edges || [],
+          features: scan.features || [],
+          unresolved_guesses: scan.unresolved_guesses || [],
+        };
+        const inlineFindings: FindingItem[] = scan.findings || [];
+
         const [graphData, findingsData] = await Promise.all([
-          getScanGraph(scan.scan_id),
-          getScanFindings(scan.scan_id),
+          getScanGraph(scan.scan_id).catch(() => inlineGraph),
+          getScanFindings(scan.scan_id).catch(() => ({ findings: inlineFindings })),
         ]);
         setCurrentGraph(graphData);
-        setFindings(findingsData.findings || []);
+        setFindings(findingsData.findings || inlineFindings);
         setPrimaryNav('scans');
         setScanTab('overview');
         getScanExplain(scan.scan_id)
@@ -178,8 +188,9 @@ export function App() {
         setFindings([]);
       }
       setComparison(null);
-      const scans = await listScans();
-      setRecentScans(scans);
+      const scans = await listScans().catch(() => []);
+      const hasNew = scans.some((s) => s.scan_id === scan.scan_id);
+      setRecentScans(hasNew ? scans : [scan, ...scans]);
     } catch (err) {
       setScanError(err instanceof Error ? err.message : 'Scan failed');
     } finally {

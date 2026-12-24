@@ -134,6 +134,9 @@ export interface ScanResponse {
   features: TracedFeature[];
   unresolved_guesses: TracedFeature[];
   project_brief?: ProjectBrief | null;
+  graph_nodes?: GraphNode[];
+  graph_edges?: GraphEdge[];
+  findings?: FindingItem[];
   error_message?: string | null;
 }
 

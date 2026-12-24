@@ -277,6 +277,9 @@ class ScanResponse(BaseModel):
     features: list[FeatureItem] = []
     unresolved_guesses: list[FeatureItem] = []
     project_brief: ProjectBriefItem | None = None
+    graph_nodes: list[dict[str, Any]] = []
+    graph_edges: list[dict[str, Any]] = []
+    findings: list[dict[str, Any]] = []
     error_message: str | None = None
 
 
@@ -672,6 +675,46 @@ def _execute_scan_pipeline(
 
     features_out = [FeatureItem(**feat.__dict__) for feat in graph_result.features] if graph_result else []
     guesses_out = [FeatureItem(**feat.__dict__) for feat in graph_result.unresolved_guesses] if graph_result else []
+    nodes_out = (
+        [
+            {
+                "node_key": node_id,
+                "node_type": attrs.get("node_type", ""),
+                "label": attrs.get("label", ""),
+                "file_path": attrs.get("file_path"),
+                "line_number": attrs.get("line_number"),
+                "evidence_label": attrs.get("evidence_label", "Found in code"),
+            }
+            for node_id, attrs in graph_result.graph.nodes(data=True)
+        ]
+        if graph_result
+        else []
+    )
+    edges_out = (
+        [
+            {
+                "source_key": src,
+                "target_key": dst,
+                "edge_type": attrs.get("edge_type", "calls"),
+            }
+            for src, dst, attrs in graph_result.graph.edges(data=True)
+        ]
+        if graph_result
+        else []
+    )
+    findings_out = [
+        {
+            "finding_type": sf.finding_type,
+            "severity": sf.severity,
+            "file_path": sf.file_path,
+            "line_number": sf.line_number,
+            "evidence_label": sf.evidence_label,
+            "masked_preview": sf.masked_preview,
+            "fix_prompt": sf.fix_prompt,
+            "description": sf.description,
+        }
+        for sf in security_findings
+    ]
 
     return ScanResponse(
         scan_id=scan_id,
@@ -700,6 +743,9 @@ def _execute_scan_pipeline(
         features=features_out,
         unresolved_guesses=guesses_out,
         project_brief=ProjectBriefItem(**project_brief_dict) if project_brief_dict else None,
+        graph_nodes=nodes_out,
+        graph_edges=edges_out,
+        findings=findings_out,
         error_message=detection.unsupported_reason,
     )
 
