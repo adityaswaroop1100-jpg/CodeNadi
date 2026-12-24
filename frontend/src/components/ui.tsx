@@ -23,7 +23,8 @@ export function Icon({
     | 'globe'
     | 'menu'
     | 'close'
-    | 'spark';
+    | 'spark'
+    | 'lock';
   size?: number;
 }) {
   const common = {
@@ -172,6 +173,13 @@ export function Icon({
       return (
         <svg {...common}>
           <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+        </svg>
+      );
+    case 'lock':
+      return (
+        <svg {...common}>
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
         </svg>
       );
   }

@@ -87,18 +87,18 @@ export function HomeView({
             <Icon name="spark" size={13} />
             Deterministic App Intelligence
           </div>
-          <h2 className="hero-title" style={{ fontSize: '1.85rem', marginTop: 8 }}>
-            Turn Any Project into <span className="hero-title-accent">Understanding</span>
+          <h2 className="hero-title" style={{ fontSize: '2rem', marginTop: 8 }}>
+            Turn Any Project into <span className="hero-title-accent">Deep Understanding</span>
           </h2>
-          <p className="subtitle" style={{ marginTop: 8, maxWidth: 500, fontSize: '0.92rem' }}>
+          <p className="subtitle" style={{ marginTop: 8, maxWidth: 490, fontSize: '0.92rem' }}>
             Paste your GitHub link below to trace UI actions to your database, test live browser flows, and check your understanding.
           </p>
-          <div className="hero-actions" style={{ marginTop: 14 }}>
-            <button type="button" className="btn" onClick={focusScanner}>
-              <Icon name="plus" size={15} />
-              Paste GitHub Link ↓
+          <div className="hero-actions" style={{ marginTop: 16 }}>
+            <button type="button" className="btn btn-pill" onClick={focusScanner}>
+              <Icon name="github" size={15} />
+              + Paste GitHub Link ↓
             </button>
-            <button type="button" className="btn btn-secondary" onClick={onTryDemo}>
+            <button type="button" className="btn btn-secondary btn-pill" onClick={onTryDemo}>
               <Icon name="play" size={14} />
               Try a Demo
             </button>
@@ -113,17 +113,30 @@ export function HomeView({
           <Icon name="github" size={110} />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12, position: 'relative', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14, position: 'relative', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div className="brand-mark" style={{ background: 'rgba(0, 230, 118, 0.16)', borderColor: 'rgba(0, 230, 118, 0.45)', color: 'var(--emerald-bright)' }}>
               <Icon name="github" size={18} />
             </div>
             <div>
-              <div className="section-tag" style={{ color: 'var(--emerald-bright)' }}>Repository Scanner</div>
-              <h3 style={{ margin: '2px 0 0', fontSize: '1.18rem' }}>Scan a GitHub Project</h3>
+              <div className="section-tag" style={{ color: 'var(--emerald-bright)' }}>Step 1 · Paste Repository Link</div>
+              <h3 style={{ margin: '2px 0 0', fontSize: '1.18rem' }}>Scan a Repository</h3>
             </div>
           </div>
-          <StatusPill tone="emerald">Static parsing only · Zero code execution</StatusPill>
+          <div className="scanner-trust-pills">
+            <span className="trust-pill">
+              <Icon name="shield" size={12} />
+              Static Parsing Only
+            </span>
+            <span className="trust-pill">
+              <Icon name="spark" size={12} />
+              Zero Code Execution
+            </span>
+            <span className="trust-pill">
+              <Icon name="lock" size={12} />
+              Your Data Stays Private
+            </span>
+          </div>
         </div>
 
         <div className="scanner-steps-bar" aria-label="Scan progress steps">
@@ -197,7 +210,7 @@ export function HomeView({
               </span>
             </label>
 
-            <button className="btn" type="submit" disabled={scanning || !ownershipConfirmed}>
+            <button className="btn btn-pill" type="submit" disabled={scanning || !ownershipConfirmed}>
               {scanning ? 'Cloning & Tracing…' : 'Scan Project →'}
             </button>
           </div>
@@ -206,8 +219,15 @@ export function HomeView({
       </section>
 
       {/* 3. Three Workflow Cards */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-        <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 700 }}>The CodeNadi Workflow</h3>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ color: 'var(--emerald-bright)', display: 'inline-flex' }}>
+            <Icon name="scans" size={17} />
+          </span>
+          <h3 style={{ margin: 0, fontSize: '1.06rem', fontWeight: 700 }}>
+            The <span style={{ color: 'var(--emerald-bright)' }}>CodeNadi</span> Workflow
+          </h3>
+        </div>
         <button
           type="button"
           className="icon-btn"
@@ -221,62 +241,103 @@ export function HomeView({
       <section className="workflow-grid">
         <button
           type="button"
-          className="workflow-card workflow-card-cyan"
+          className="workflow-card workflow-card-cyan workflow-card-illustrated"
           onClick={() => onNavigate('scans')}
         >
-          <div className="workflow-card-top">
-            <div className="workflow-icon" style={{ background: 'rgba(56, 189, 248, 0.16)', color: 'var(--cyan)', border: '1px solid rgba(56, 189, 248, 0.35)' }}>
-              <Icon name="code" size={17} />
+          <div className="workflow-card-body">
+            <div className="workflow-card-head-inline">
+              <div className="workflow-icon" style={{ background: 'rgba(0, 212, 255, 0.16)', color: 'var(--cyan)', border: '1px solid rgba(0, 212, 255, 0.42)', marginBottom: 0 }}>
+                <Icon name="code" size={17} />
+              </div>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>1. Trace</div>
+                <div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#67e8f9' }}>
+                  UI → Function → DB
+                </div>
+              </div>
             </div>
-            <span className="workflow-arrow">→</span>
+            <p className="subtitle" style={{ fontSize: '0.8rem', marginTop: 10 }}>
+              See every button and form traced to exact files and lines.
+            </p>
           </div>
-          <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>1. Trace</div>
-          <div style={{ fontWeight: 600, fontSize: '0.86rem', color: '#7dd3fc', marginTop: 2 }}>
-            UI → Function → DB
-          </div>
-          <p className="subtitle" style={{ fontSize: '0.82rem' }}>
-            See every button and form traced to exact files and lines.
-          </p>
+          <svg className="workflow-mini-art" viewBox="0 0 110 86" aria-hidden="true">
+            <rect x="10" y="10" width="92" height="66" rx="10" fill="rgba(5, 13, 25, 0.88)" stroke="rgba(0, 212, 255, 0.6)" strokeWidth="1.4" />
+            <circle cx="22" cy="21" r="2.6" fill="#ff5478" />
+            <circle cx="31" cy="21" r="2.6" fill="#ffb800" />
+            <circle cx="40" cy="21" r="2.6" fill="#00e676" />
+            <rect x="20" y="33" width="36" height="4" rx="2" fill="#00d4ff" opacity="0.9" />
+            <rect x="26" y="43" width="54" height="4" rx="2" fill="#42ff9e" opacity="0.85" />
+            <rect x="26" y="53" width="42" height="4" rx="2" fill="#c4a1ff" opacity="0.85" />
+            <rect x="20" y="63" width="30" height="4" rx="2" fill="#94a3b8" opacity="0.6" />
+          </svg>
         </button>
 
         <button
           type="button"
-          className="workflow-card workflow-card-purple"
+          className="workflow-card workflow-card-purple workflow-card-illustrated"
           onClick={() => onNavigate('playground')}
         >
-          <div className="workflow-card-top">
-            <div className="workflow-icon" style={{ background: 'rgba(168, 85, 247, 0.16)', color: 'var(--violet)', border: '1px solid rgba(168, 85, 247, 0.35)' }}>
-              <Icon name="play" size={17} />
+          <div className="workflow-card-body">
+            <div className="workflow-card-head-inline">
+              <div className="workflow-icon" style={{ background: 'rgba(155, 109, 255, 0.18)', color: 'var(--violet)', border: '1px solid rgba(155, 109, 255, 0.45)', marginBottom: 0 }}>
+                <Icon name="play" size={17} />
+              </div>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>2. Verify</div>
+                <div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#d8b4fe' }}>
+                  Live Browser Pulse
+                </div>
+              </div>
             </div>
-            <span className="workflow-arrow">→</span>
+            <p className="subtitle" style={{ fontSize: '0.8rem', marginTop: 10 }}>
+              Playwright tests real flows and catches broken buttons.
+            </p>
           </div>
-          <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>2. Verify</div>
-          <div style={{ fontWeight: 600, fontSize: '0.86rem', color: '#d8b4fe', marginTop: 2 }}>
-            Live Browser Pulse
-          </div>
-          <p className="subtitle" style={{ fontSize: '0.82rem' }}>
-            Playwright tests real flows and catches broken buttons.
-          </p>
+          <svg className="workflow-mini-art" viewBox="0 0 110 86" aria-hidden="true">
+            <rect x="10" y="10" width="92" height="66" rx="10" fill="rgba(12, 10, 28, 0.88)" stroke="rgba(168, 85, 247, 0.65)" strokeWidth="1.4" />
+            <line x1="10" y1="26" x2="102" y2="26" stroke="rgba(168, 85, 247, 0.35)" strokeWidth="1" />
+            <circle cx="22" cy="18" r="2.4" fill="#c4a1ff" />
+            <circle cx="30" cy="18" r="2.4" fill="#00d4ff" />
+            <circle cx="38" cy="18" r="2.4" fill="#42ff9e" />
+            <rect x="20" y="36" width="38" height="28" rx="6" fill="rgba(168, 85, 247, 0.16)" stroke="rgba(196, 161, 255, 0.35)" />
+            <circle cx="78" cy="50" r="13" fill="rgba(0, 230, 118, 0.18)" stroke="#42ff9e" strokeWidth="1.6" />
+            <path d="M 72 50 L 76 54 L 84 46" fill="none" stroke="#42ff9e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
 
         <button
           type="button"
-          className="workflow-card workflow-card-emerald"
+          className="workflow-card workflow-card-emerald workflow-card-illustrated"
           onClick={() => onNavigate('quizzes')}
         >
-          <div className="workflow-card-top">
-            <div className="workflow-icon" style={{ background: 'rgba(34, 197, 94, 0.16)', color: 'var(--emerald-bright)', border: '1px solid rgba(34, 197, 94, 0.35)' }}>
-              <Icon name="cap" size={17} />
+          <div className="workflow-card-body">
+            <div className="workflow-card-head-inline">
+              <div className="workflow-icon" style={{ background: 'rgba(0, 230, 118, 0.16)', color: 'var(--emerald-bright)', border: '1px solid rgba(0, 230, 118, 0.42)', marginBottom: 0 }}>
+                <Icon name="cap" size={17} />
+              </div>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>3. Master</div>
+                <div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#86efac' }}>
+                  Interactive Viva
+                </div>
+              </div>
             </div>
-            <span className="workflow-arrow">→</span>
+            <p className="subtitle" style={{ fontSize: '0.8rem', marginTop: 10 }}>
+              Test your own understanding with graph-backed quizzes.
+            </p>
           </div>
-          <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>3. Master</div>
-          <div style={{ fontWeight: 600, fontSize: '0.86rem', color: '#86efac', marginTop: 2 }}>
-            Interactive Viva
-          </div>
-          <p className="subtitle" style={{ fontSize: '0.82rem' }}>
-            Test your own understanding with graph-backed quizzes.
-          </p>
+          <svg className="workflow-mini-art" viewBox="0 0 110 86" aria-hidden="true">
+            <rect x="14" y="8" width="84" height="70" rx="10" fill="rgba(6, 20, 17, 0.88)" stroke="rgba(0, 230, 118, 0.62)" strokeWidth="1.4" />
+            <rect x="24" y="20" width="12" height="12" rx="3" fill="rgba(0, 230, 118, 0.22)" stroke="#42ff9e" strokeWidth="1.3" />
+            <path d="M 27 26 L 29.5 28.5 L 34 23.5" fill="none" stroke="#42ff9e" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="42" y="24" width="44" height="4" rx="2" fill="#a7f3d0" opacity="0.85" />
+            <rect x="24" y="38" width="12" height="12" rx="3" fill="rgba(0, 230, 118, 0.22)" stroke="#42ff9e" strokeWidth="1.3" />
+            <path d="M 27 44 L 29.5 46.5 L 34 41.5" fill="none" stroke="#42ff9e" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="42" y="42" width="36" height="4" rx="2" fill="#67e8f9" opacity="0.8" />
+            <rect x="24" y="56" width="12" height="12" rx="3" fill="rgba(0, 230, 118, 0.22)" stroke="#42ff9e" strokeWidth="1.3" />
+            <path d="M 27 62 L 29.5 64.5 L 34 59.5" fill="none" stroke="#42ff9e" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="42" y="60" width="40" height="4" rx="2" fill="#a7f3d0" opacity="0.7" />
+          </svg>
         </button>
       </section>
 

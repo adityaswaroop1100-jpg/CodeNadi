@@ -42,13 +42,14 @@ body {
   margin: 0;
   color: var(--text);
   min-height: 100vh;
-  background-color: var(--bg);
+  background-color: #040812;
   background-image:
-    radial-gradient(ellipse 70% 50% at 78% -6%, rgba(0, 230, 118, 0.18), transparent 64%),
-    radial-gradient(ellipse 58% 46% at 8% 42%, rgba(0, 212, 255, 0.13), transparent 64%),
-    radial-gradient(ellipse 55% 48% at 90% 92%, rgba(124, 58, 237, 0.17), transparent 64%),
-    radial-gradient(rgba(148, 163, 184, 0.085) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    linear-gradient(180deg, rgba(4, 8, 18, 0.12) 0%, rgba(4, 8, 18, 0.65) 540px, #040812 780px),
+    radial-gradient(ellipse 68% 42% at 54% 12%, rgba(0, 230, 118, 0.14), transparent 64%),
+    url('/bg-night-mountains.jpg');
+  background-size: 100% 100%, 100% 100%, 100% auto;
+  background-position: top center, top center, center -24px;
+  background-repeat: no-repeat;
   background-attachment: fixed;
 }
 
@@ -63,11 +64,10 @@ body {
   width: 248px;
   flex-shrink: 0;
   background:
-    radial-gradient(circle at 12% 88%, rgba(0, 230, 118, 0.22), transparent 46%),
-    radial-gradient(circle at 86% 8%, rgba(0, 212, 255, 0.12), transparent 40%),
-    var(--bg-sidebar);
-  backdrop-filter: blur(18px);
-  border-right: 1px solid rgba(148, 163, 184, 0.13);
+    linear-gradient(180deg, rgba(4, 8, 18, 0.32) 0%, rgba(4, 8, 18, 0.62) 22%, rgba(4, 8, 18, 0.56) 52%, rgba(4, 8, 18, 0.22) 72%, rgba(4, 8, 18, 0.88) 92%),
+    url('/bg-sidebar-cozy.jpg') center bottom / cover no-repeat,
+    #040812;
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -373,22 +373,21 @@ body {
 /* Hero Section */
 .hero-banner {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  gap: 24px;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 20px;
   align-items: center;
   padding: 26px 28px;
-  border-radius: 18px;
-  border: 1px solid rgba(0, 230, 118, 0.34);
+  border-radius: 20px;
+  border: 1px solid rgba(66, 255, 158, 0.34);
   background:
-    radial-gradient(circle at 82% 46%, rgba(0, 230, 118, 0.24), transparent 54%),
-    radial-gradient(circle at 18% 12%, rgba(0, 212, 255, 0.16), transparent 48%),
-    radial-gradient(circle at 50% 100%, rgba(124, 58, 237, 0.14), transparent 55%),
-    linear-gradient(135deg, rgba(11, 19, 34, 0.92), rgba(6, 11, 22, 0.94));
-  backdrop-filter: blur(16px);
+    radial-gradient(circle at 46% 6%, rgba(0, 230, 118, 0.26), transparent 52%),
+    radial-gradient(circle at 82% 48%, rgba(0, 212, 255, 0.16), transparent 54%),
+    linear-gradient(135deg, rgba(6, 13, 25, 0.72), rgba(5, 11, 22, 0.62));
+  backdrop-filter: blur(10px);
   box-shadow:
-    0 22px 54px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  margin-bottom: 20px;
+    0 24px 56px rgba(0, 0, 0, 0.54),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  margin-bottom: 18px;
 }
 
 .hero-badge {
@@ -1849,9 +1848,9 @@ span code {
 
 /* Final Visibility & UX Polish */
 .saas-topbar {
-  backdrop-filter: blur(16px);
-  background: rgba(6, 10, 20, 0.82);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+  backdrop-filter: blur(10px);
+  background: rgba(5, 10, 20, 0.42);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
 }
 
 .input-with-icon {
@@ -1906,4 +1905,216 @@ span code {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.42);
+}
+
+
+/* ==========================================================================
+   Cinematic Midnight Studio Theme & Illustrated Cards
+   ========================================================================== */
+.btn-pill {
+  border-radius: 999px;
+  padding: 10px 22px;
+}
+
+.scanner-trust-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #cfe0f5;
+  background: rgba(8, 16, 30, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.trust-pill svg {
+  color: var(--emerald-bright);
+}
+
+/* Cinematic Hero 3D Stage (IDE Window + 3-Tier Stack + Right Satellite Chips) */
+.hero-3d-stage-cinematic {
+  max-width: 470px;
+  height: 250px;
+}
+
+.hero-ide-card {
+  position: absolute;
+  left: 34px;
+  top: 26px;
+  width: 176px;
+  height: 122px;
+  border-radius: 13px;
+  background: linear-gradient(155deg, rgba(10, 22, 42, 0.92), rgba(5, 11, 24, 0.88));
+  border: 1.5px solid rgba(0, 212, 255, 0.48);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(0, 212, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform: rotateY(22deg) rotateX(6deg) translateZ(-28px);
+  padding: 9px 11px;
+  pointer-events: none;
+}
+
+.hero-ide-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  margin-bottom: 9px;
+}
+
+.ide-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.ide-dot-rose { background: #ff5478; }
+.ide-dot-amber { background: #ffb800; }
+.ide-dot-emerald { background: #00e676; }
+
+.hero-ide-title {
+  margin-left: 5px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #dbeafe;
+  letter-spacing: 0.02em;
+}
+
+.hero-ide-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ide-line {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  opacity: 0.82;
+}
+.ide-line.w-45 { width: 45%; }
+.ide-line.w-50 { width: 50%; }
+.ide-line.w-60 { width: 60%; }
+.ide-line.w-70 { width: 70%; }
+.ide-line.w-75 { width: 75%; }
+.ide-line.w-85 { width: 85%; }
+.ide-line.c-cyan { background: #00d4ff; }
+.ide-line.c-emerald { background: #42ff9e; }
+.ide-line.c-purple { background: #c4a1ff; }
+.ide-line.c-muted { background: #475569; }
+
+.hero-orbit-left {
+  left: 38%;
+  top: 67%;
+}
+
+.hero-stack-left {
+  left: 38%;
+  top: 52%;
+  width: 92px;
+  height: 92px;
+  margin-left: -46px;
+  margin-top: -46px;
+}
+
+.slab-bottom {
+  transform: translateZ(-32px);
+}
+
+.slab-middle {
+  transform: translateZ(-8px);
+}
+
+.slab-upper {
+  transform: translateZ(16px);
+}
+
+.slab-top-purple {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.72), rgba(59, 130, 246, 0.62));
+  border: 1px solid rgba(196, 161, 255, 0.85);
+  box-shadow: 0 0 30px rgba(168, 85, 247, 0.55);
+}
+
+.slab-left-purple {
+  background: linear-gradient(180deg, rgba(107, 33, 168, 0.85), rgba(15, 11, 34, 0.92));
+  border: 1px solid rgba(168, 85, 247, 0.45);
+}
+
+.slab-right-purple {
+  background: linear-gradient(180deg, rgba(76, 29, 149, 0.85), rgba(10, 12, 28, 0.94));
+  border: 1px solid rgba(168, 85, 247, 0.45);
+}
+
+.chip-stack-trace {
+  right: 8px;
+  top: 18px;
+  width: 150px;
+  border-color: rgba(0, 212, 255, 0.52);
+  transform: translateZ(34px);
+  animation: chipBob 5.2s ease-in-out infinite;
+}
+
+.chip-stack-verify {
+  right: 2px;
+  top: 98px;
+  width: 150px;
+  border-color: rgba(168, 85, 247, 0.58);
+  transform: translateZ(42px);
+  animation: chipBob 5.8s ease-in-out infinite reverse;
+}
+
+.chip-stack-master {
+  right: 8px;
+  bottom: 16px;
+  width: 150px;
+  border-color: rgba(66, 255, 158, 0.54);
+  transform: translateZ(32px);
+  animation: chipBob 4.9s ease-in-out infinite;
+}
+
+/* Illustrated Workflow Cards */
+.workflow-card-illustrated {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 14px 16px 18px;
+}
+
+.workflow-card-body {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.workflow-card-head-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workflow-mini-art {
+  width: 96px;
+  height: 76px;
+  flex-shrink: 0;
+  transform: perspective(420px) rotateY(-14deg) rotateX(6deg);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+  transition: transform 0.2s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.workflow-card-illustrated:hover .workflow-mini-art {
+  transform: perspective(420px) rotateY(-6deg) rotateX(3deg) translateY(-2px);
 }
