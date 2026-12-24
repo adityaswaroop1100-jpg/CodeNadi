@@ -172,25 +172,39 @@ export function App() {
         };
         const inlineFindings: FindingItem[] = scan.findings || [];
 
-        const [graphData, findingsData] = await Promise.all([
-          getScanGraph(scan.scan_id).catch(() => inlineGraph),
-          getScanFindings(scan.scan_id).catch(() => ({ findings: inlineFindings })),
-        ]);
-        setCurrentGraph(graphData);
-        setFindings(findingsData.findings || inlineFindings);
+        // Immediately hydrate the dashboard from the atomic scan response (0ms extra wait)
+        setCurrentGraph(inlineGraph);
+        setFindings(inlineFindings);
+        setComparison(null);
+        setRecentScans((prev) => [scan, ...prev.filter((s) => s.scan_id !== scan.scan_id)]);
         setPrimaryNav('scans');
         setScanTab('overview');
+
+        // Refresh optional background metadata without blocking the UI
+        if (inlineFindings.length === 0) {
+          getScanFindings(scan.scan_id)
+            .then((r) => {
+              if (r.findings?.length) setFindings(r.findings);
+            })
+            .catch(() => {});
+        }
         getScanExplain(scan.scan_id)
           .then((r) => setExplanations(r.explanations || []))
           .catch(() => setExplanations([]));
+        listScans()
+          .then((scans) => {
+            if (scans.length > 0) {
+              const hasNew = scans.some((s) => s.scan_id === scan.scan_id);
+              setRecentScans(hasNew ? scans : [scan, ...scans]);
+            }
+          })
+          .catch(() => {});
       } else {
         setCurrentGraph(null);
         setFindings([]);
+        setComparison(null);
+        setRecentScans((prev) => [scan, ...prev.filter((s) => s.scan_id !== scan.scan_id)]);
       }
-      setComparison(null);
-      const scans = await listScans().catch(() => []);
-      const hasNew = scans.some((s) => s.scan_id === scan.scan_id);
-      setRecentScans(hasNew ? scans : [scan, ...scans]);
     } catch (err) {
       setScanError(err instanceof Error ? err.message : 'Scan failed');
     } finally {

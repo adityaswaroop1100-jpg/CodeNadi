@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import type { ScanResponse } from '../types';
 import { HeroIllustration } from './HeroIllustration';
 import { SpringSection, StaggerContainer, StaggerItem } from './MotionPrimitives';
@@ -37,6 +38,27 @@ export function HomeView({
   onNavigate,
 }: HomeViewProps) {
   const repoInputRef = useRef<HTMLInputElement>(null);
+  const [elapsedSec, setElapsedSec] = useState(0);
+
+  useEffect(() => {
+    if (!scanning) {
+      setElapsedSec(0);
+      return;
+    }
+    const started = Date.now();
+    const id = window.setInterval(() => {
+      setElapsedSec((Date.now() - started) / 1000);
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [scanning]);
+
+  const scanStages = [
+    'Fetching repository archive',
+    'Detecting stack & frameworks',
+    'Parsing AST & tracing call graph',
+    'Building Summary, Pitch & Viva',
+  ];
+  const activeStageIdx = Math.min(scanStages.length - 1, Math.floor(elapsedSec / 1.8));
 
   const focusScanner = () => {
     repoInputRef.current?.focus();
@@ -213,9 +235,46 @@ export function HomeView({
             </label>
 
             <button className="btn btn-pill" type="submit" disabled={scanning || !ownershipConfirmed}>
-              {scanning ? 'Cloning & Tracing…' : 'Scan Project →'}
+              {scanning ? `Scanning… ${elapsedSec.toFixed(1)}s` : 'Scan Project →'}
             </button>
           </div>
+
+          {scanning && (
+            <motion.div
+              className="scan-progress-panel"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24 }}
+            >
+              <div className="scan-progress-head">
+                <span className="scan-live-label">
+                  <span className="scan-live-dot" />
+                  {scanStages[activeStageIdx]}…
+                </span>
+                <span className="mono" style={{ color: 'var(--emerald-bright)' }}>
+                  {elapsedSec.toFixed(1)}s
+                </span>
+              </div>
+              <div className="scan-progress-bar">
+                <motion.div
+                  className="scan-progress-fill"
+                  initial={{ width: '12%' }}
+                  animate={{ width: `${Math.min(94, 20 + activeStageIdx * 24 + (elapsedSec % 1.8) * 8)}%` }}
+                  transition={{ duration: 0.35, ease: 'easeOut' }}
+                />
+              </div>
+              <div className="scan-stage-pills">
+                {scanStages.map((stage, i) => (
+                  <span
+                    key={stage}
+                    className={`scan-stage-pill ${i < activeStageIdx ? 'done' : i === activeStageIdx ? 'active' : ''}`}
+                  >
+                    {i < activeStageIdx ? '✓' : i === activeStageIdx ? '●' : '○'} {stage}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          )}
         </form>
         {scanError && <div className="error-box">{scanError}</div>}
       </SpringSection>

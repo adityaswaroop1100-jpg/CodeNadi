@@ -71,12 +71,24 @@ def _download_github_zipball(
                 if sha_match:
                     commit_sha = sha_match.group(1)
 
+            _skip_dirs = {"node_modules", ".git", ".next", "dist", "build", "__pycache__", ".venv"}
+            _skip_exts = {
+                ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".bmp", ".tiff", ".psd",
+                ".mp3", ".wav", ".ogg", ".m4a", ".flac", ".mp4", ".mov", ".webm", ".avi",
+                ".woff", ".woff2", ".ttf", ".eot", ".otf", ".zip", ".tar", ".gz", ".rar",
+                ".pdf", ".dmg", ".exe", ".dll", ".so", ".dylib", ".bin", ".glb", ".gltf",
+            }
             for info in zf.infolist():
                 if info.is_dir():
                     continue
                 parts = info.filename.split("/", 1)
                 rel = parts[1] if len(parts) > 1 else parts[0]
                 if not rel:
+                    continue
+                rel_path = Path(rel)
+                if any(part in _skip_dirs for part in rel_path.parts):
+                    continue
+                if rel_path.suffix.lower() in _skip_exts or info.file_size > 2 * 1024 * 1024:
                     continue
                 target = (dest_dir / rel).resolve()
                 if not str(target).startswith(str(dest_resolved) + os.sep):
