@@ -435,6 +435,7 @@ def list_scans(
         SELECT s.id AS scan_id, s.project_id, s.status, s.started_at, s.finished_at,
                s.pulse_verified, s.pulse_traced, s.pulse_viva,
                s.detected_languages_json, s.detected_frameworks_json,
+               s.error_message,
                p.repo_url, p.live_url,
                (SELECT COUNT(*) FROM graph_nodes gn WHERE gn.scan_id = s.id AND gn.node_type = 'feature') AS features_count
         FROM scans s
@@ -452,6 +453,8 @@ def list_scans(
             "status": r["status"],
             "repo_url": r["repo_url"],
             "live_url": r["live_url"],
+            "is_supported": r["status"] != "unsupported",
+            "unsupported_reason": r["error_message"] if r["status"] == "unsupported" else None,
             "pulse_verified": r["pulse_verified"],
             "pulse_traced": r["pulse_traced"],
             "pulse_viva": r["pulse_viva"],

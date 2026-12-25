@@ -399,7 +399,9 @@ export function App() {
     setMobileNavOpen(false);
   };
 
-  const hasSupportedScan = Boolean(currentScan && currentScan.is_supported);
+  const hasSupportedScan = Boolean(
+    currentScan && currentScan.is_supported !== false && currentScan.status !== 'unsupported',
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -679,10 +681,12 @@ export function App() {
             </section>
           )}
 
-          {currentScan && !currentScan.is_supported && (
+          {currentScan &&
+            (currentScan.is_supported === false || currentScan.status === 'unsupported') && (
             <section className="card">
               <div className="error-box" style={{ marginTop: 0 }}>
-                <strong>Unsupported Project:</strong> {currentScan.unsupported_reason}
+                <strong>Unsupported Project:</strong>{' '}
+                {currentScan.unsupported_reason || currentScan.error_message || 'This repository type is not supported.'}
               </div>
             </section>
           )}
