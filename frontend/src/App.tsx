@@ -118,7 +118,23 @@ export function App() {
     listScans()
       .then((remote) => {
         if (remote.length > 0) {
-          setRecentScans(remote);
+          const byId = new Map(localCached.map((c) => [c.scan_id, c]));
+          const merged = remote.map((r) => {
+            const cached = byId.get(r.scan_id);
+            if (!cached) return r;
+            return {
+              ...cached,
+              ...r,
+              features: r.features?.length ? r.features : cached.features,
+              unresolved_guesses: r.unresolved_guesses?.length ? r.unresolved_guesses : cached.unresolved_guesses,
+              project_brief: r.project_brief ?? cached.project_brief,
+              graph_nodes: r.graph_nodes?.length ? r.graph_nodes : cached.graph_nodes,
+              graph_edges: r.graph_edges?.length ? r.graph_edges : cached.graph_edges,
+              findings: r.findings?.length ? r.findings : cached.findings,
+              viva_questions: r.viva_questions?.length ? r.viva_questions : cached.viva_questions,
+            };
+          });
+          setRecentScans(merged);
         }
       })
       .catch(() => {
