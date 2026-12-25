@@ -294,6 +294,7 @@ class ScanResponse(BaseModel):
     graph_nodes: list[dict[str, Any]] = []
     graph_edges: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []
+    viva_questions: list[dict[str, Any]] = []
     error_message: str | None = None
 
 
@@ -730,6 +731,30 @@ def _execute_scan_pipeline(
         for sf in extra_findings
     ]
 
+    viva_out = (
+        [
+            {
+                "question_id": q.question_id,
+                "feature_id": q.feature_id,
+                "feature_label": q.feature_label,
+                "question_type": q.question_type,
+                "prompt": q.prompt,
+                "options": q.options,
+                "correct_answer": q.correct_answer,
+                "expected_fact": q.expected_fact,
+                "evidence_ref": q.evidence_ref,
+                "hint": q.hint,
+            }
+            for q in generate_viva_questions(
+                [feat.__dict__ for feat in graph_result.features],
+                graph_nodes=nodes_out,
+                include_free_text=False,
+            )
+        ]
+        if graph_result and detection.is_supported
+        else []
+    )
+
     return ScanResponse(
         scan_id=scan_id,
         project_id=project_id,
@@ -760,6 +785,7 @@ def _execute_scan_pipeline(
         graph_nodes=nodes_out,
         graph_edges=edges_out,
         findings=findings_out,
+        viva_questions=viva_out,
         error_message=detection.unsupported_reason,
     )
 

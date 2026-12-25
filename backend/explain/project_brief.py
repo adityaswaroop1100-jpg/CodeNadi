@@ -110,11 +110,11 @@ def _humanize_identifier(name: str) -> str:
 
 
 _METADATA_BULLET_RE = re.compile(
-    r"^(?:developer|author|creator|maintained by|built by|created by|made by|license|contact|email|github|demo|live url|repo|repository|credits?)\s*:",
+    r"^(?:developer|author|creator|maintained by|built by|created by|made by|license|contact|email|github|demo|live url|repo|repository|credits?|tech stack|technologies|stack|requirements|prerequisites|installation)\s*:",
     re.I,
 )
 _RAW_DOM_LABEL_RE = re.compile(
-    r"(?:^document\.|^window\.|^console\.|^localStorage\.|^sessionStorage\.|querySelector|getElementById|^[a-z]+[A-Z][a-zA-Z0-9]*(?:Btn|Button|El|Elem|Element|Input|Form|Card|Modal|Div|Ref)$)",
+    r"(?:^document\.|^window\.|^console\.|^localStorage\.|^sessionStorage\.|querySelector|getElementById|^[a-z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*$)",
 )
 
 
@@ -677,11 +677,13 @@ def build_project_brief(
 
     # Conversational, persuasive Hackathon Pitch (NOT a tech stack list)
     module_names = [m.name for m in pages_and_modules[:4]]
-    clean_tagline = tagline
+    clean_tagline = tagline.strip()
     if clean_tagline.lower().startswith(project_name.lower()):
         clean_tagline = clean_tagline[len(project_name) :].lstrip(" -–—:")
     if clean_tagline:
-        hook_line = f"Hi everyone, we built {project_name} — {clean_tagline[0].lower() + clean_tagline[1:] if len(clean_tagline) > 1 else clean_tagline}"
+        if not clean_tagline.endswith((".", "!", "?")):
+            clean_tagline += "."
+        hook_line = f"Hi everyone, we built {project_name}: {clean_tagline}"
     else:
         hook_line = f"Hi everyone! We built {project_name}."
 

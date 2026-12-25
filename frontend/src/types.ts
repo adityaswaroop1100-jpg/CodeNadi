@@ -137,6 +137,7 @@ export interface ScanResponse {
   graph_nodes?: GraphNode[];
   graph_edges?: GraphEdge[];
   findings?: FindingItem[];
+  viva_questions?: (VivaQuestion & { correct_answer?: string; expected_fact?: string })[];
   error_message?: string | null;
 }
 

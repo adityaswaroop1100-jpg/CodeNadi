@@ -5,12 +5,14 @@ import { StatusPill } from './ui';
 
 interface VivaPanelProps {
   scanId: number;
+  fallbackQuestions?: (VivaQuestion & { correct_answer?: string; expected_fact?: string })[];
   onVivaScored: (pulseViva: number) => void;
 }
 
-export function VivaPanel({ scanId, onVivaScored }: VivaPanelProps) {
+export function VivaPanel({ scanId, fallbackQuestions = [], onVivaScored }: VivaPanelProps) {
   const [includeFreeText, setIncludeFreeText] = useState(false);
   const [sessionId, setSessionId] = useState<number | null>(null);
+  const [localFallbackMode, setLocalFallbackMode] = useState(false);
   const [questions, setQuestions] = useState<VivaQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [hintsShown, setHintsShown] = useState<Record<string, boolean>>({});
@@ -21,6 +23,7 @@ export function VivaPanel({ scanId, onVivaScored }: VivaPanelProps) {
   const handleStart = async () => {
     setError(null);
     setResult(null);
+    setLocalFallbackMode(false);
     setLoading(true);
     try {
       const data = await startViva(scanId, includeFreeText);
@@ -29,7 +32,15 @@ export function VivaPanel({ scanId, onVivaScored }: VivaPanelProps) {
       setAnswers({});
       setHintsShown({});
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to start Viva');
+      if (fallbackQuestions.length > 0) {
+        setSessionId(-1);
+        setLocalFallbackMode(true);
+        setQuestions(fallbackQuestions);
+        setAnswers({});
+        setHintsShown({});
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to start Viva');
+      }
     } finally {
       setLoading(false);
     }
@@ -41,9 +52,59 @@ export function VivaPanel({ scanId, onVivaScored }: VivaPanelProps) {
     setError(null);
     setLoading(true);
     try {
-      const scored = await submitViva(scanId, sessionId, answers);
-      setResult(scored);
-      onVivaScored(scored.pulse_viva);
+      if (localFallbackMode || sessionId < 0) {
+        const graded = fallbackQuestions.map((q) => {
+          const submitted = (answers[q.question_id] || '').trim();
+          const expected = (q.correct_answer || '').trim();
+          const isCorrect = submitted.length > 0 && submitted.toLowerCase() === expected.toLowerCase();
+          return {
+            question_id: q.question_id,
+            feature_id: q.feature_id,
+            feature_label: q.feature_label,
+            question_type: q.question_type,
+            user_answer: submitted,
+            correct_answer: expected,
+            is_correct: isCorrect,
+            grading_label: 'Exact match (graph-backed)',
+            feedback: isCorrect
+              ? `Correct! ${q.expected_fact || ''}`.trim()
+              : `Expected "${expected}". ${q.expected_fact || ''}`.trim(),
+            evidence_ref: q.evidence_ref,
+          };
+        });
+        const totalCorrect = graded.filter((g) => g.is_correct).length;
+        const perFeatMap = new Map<string, { feature_id: string; feature_label: string; correct: number; asked: number }>();
+        for (const g of graded) {
+          const cur = perFeatMap.get(g.feature_id) || {
+            feature_id: g.feature_id,
+            feature_label: g.feature_label,
+            correct: 0,
+            asked: 0,
+          };
+          cur.asked += 1;
+          if (g.is_correct) cur.correct += 1;
+          perFeatMap.set(g.feature_id, cur);
+        }
+        const perFeature = Array.from(perFeatMap.values()).map((pf) => ({
+          ...pf,
+          understanding_score: pf.asked > 0 ? pf.correct / pf.asked : 0,
+        }));
+        const scored: VivaSubmitResponse = {
+          session_id: -1,
+          scan_id: scanId,
+          pulse_viva: totalCorrect,
+          score_correct: totalCorrect,
+          score_total: graded.length,
+          per_feature_scores: perFeature,
+          graded_answers: graded,
+        };
+        setResult(scored);
+        onVivaScored(scored.pulse_viva);
+      } else {
+        const scored = await submitViva(scanId, sessionId, answers);
+        setResult(scored);
+        onVivaScored(scored.pulse_viva);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to grade Viva');
     } finally {

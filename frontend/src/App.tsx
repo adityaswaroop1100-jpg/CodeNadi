@@ -87,9 +87,40 @@ export function App() {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const STORAGE_KEY = 'codenadi_recent_scans_v1';
+
+  const readCachedScans = (): ScanResponse[] => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
   useEffect(() => {
+    try {
+      if (recentScans.length > 0) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(recentScans.slice(0, 6)));
+      }
+    } catch {
+      // Ignore quota or storage errors
+    }
+  }, [recentScans]);
+
+  useEffect(() => {
+    const localCached = readCachedScans();
+    if (localCached.length > 0) {
+      setRecentScans((prev) => (prev.length > 0 ? prev : localCached));
+    }
     listScans()
-      .then(setRecentScans)
+      .then((remote) => {
+        if (remote.length > 0) {
+          setRecentScans(remote);
+        }
+      })
       .catch(() => {
         // Backend may not be running in isolated unit tests
       });
@@ -133,6 +164,16 @@ export function App() {
         }
       : null;
 
+    // Open immediately from cached scan data (0ms delay), then refresh from API if warm
+    if (cached) {
+      setCurrentScan(cached);
+      if (fallbackGraph) setCurrentGraph(fallbackGraph);
+      setFindings(cached.findings || []);
+      setPrimaryNav(targetNav);
+      setScanTab('overview');
+      setMobileNavOpen(false);
+    }
+
     const [scanData, graphData, testsData, findingsData] = await Promise.all([
       getScan(scanId).catch(() => cached),
       getScanGraph(scanId).catch(() => fallbackGraph),
@@ -141,12 +182,14 @@ export function App() {
     ]);
     if (!scanData) return;
     setCurrentScan(scanData);
-    setCurrentGraph(graphData);
+    if (graphData) setCurrentGraph(graphData);
     setTestRuns(testsData.test_runs || []);
     setFindings(findingsData.findings || scanData.findings || []);
-    setPrimaryNav(targetNav);
-    setScanTab('overview');
-    setMobileNavOpen(false);
+    if (!cached) {
+      setPrimaryNav(targetNav);
+      setScanTab('overview');
+      setMobileNavOpen(false);
+    }
     getScanExplain(scanId)
       .then((r) => setExplanations(r.explanations || []))
       .catch(() => setExplanations([]));
@@ -741,6 +784,7 @@ export function App() {
                   {scanTab === 'viva' && (
                     <VivaPanel
                       scanId={currentScan.scan_id}
+                      fallbackQuestions={currentScan.viva_questions}
                       onVivaScored={(pulseViva) =>
                         setCurrentScan((prev) => (prev ? { ...prev, pulse_viva: pulseViva } : prev))
                       }
@@ -888,6 +932,7 @@ export function App() {
                   <PulseCards scan={currentScan} />
                   <VivaPanel
                     scanId={currentScan.scan_id}
+                    fallbackQuestions={currentScan.viva_questions}
                     onVivaScored={(pulseViva) =>
                       setCurrentScan((prev) => (prev ? { ...prev, pulse_viva: pulseViva } : prev))
                     }

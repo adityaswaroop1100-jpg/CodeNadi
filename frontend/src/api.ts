@@ -30,12 +30,24 @@ export async function createScan(payload: {
   live_url?: string;
   ownership_confirmed: boolean;
 }): Promise<ScanResponse> {
-  const res = await fetch('/api/scans', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  return handleJson<ScanResponse>(res);
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 55000) : null;
+  try {
+    const res = await fetch('/api/scans', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    return await handleJson<ScanResponse>(res);
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('Scan timed out after 55s. Try a smaller repository or retry.');
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export async function listScans(): Promise<ScanResponse[]> {
