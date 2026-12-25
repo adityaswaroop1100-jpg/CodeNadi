@@ -2750,3 +2750,220 @@ span code {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   Maxed-Out Framer Motion Hero Detailing & Interactive 3D Stage
+   ========================================================================== */
+.hero-banner-max {
+  background:
+    radial-gradient(ellipse 52% 72% at 44% 0%, rgba(0, 230, 118, 0.28), transparent 58%),
+    radial-gradient(ellipse 46% 65% at 88% 36%, rgba(0, 212, 255, 0.2), transparent 60%),
+    radial-gradient(ellipse 44% 55% at 74% 96%, rgba(155, 109, 255, 0.22), transparent 62%),
+    linear-gradient(135deg, rgba(6, 13, 27, 0.78), rgba(5, 10, 22, 0.68));
+  border: 1px solid rgba(66, 255, 158, 0.36);
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(0, 212, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.hero-badge-shimmer {
+  position: relative;
+  overflow: hidden;
+  padding: 5px 13px;
+  background: linear-gradient(90deg, rgba(0, 230, 118, 0.16), rgba(0, 212, 255, 0.12));
+  border: 1px solid rgba(66, 255, 158, 0.44);
+}
+
+.hero-badge-sep {
+  opacity: 0.45;
+  margin: 0 2px;
+}
+
+.hero-badge-sub {
+  color: #8be9ff;
+  font-weight: 500;
+  font-size: 0.72rem;
+}
+
+.hero-title-shimmer {
+  background: linear-gradient(90deg, #42ff9e 0%, #00e676 32%, #00d4ff 66%, #42ff9e 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: heroGradientFlow 6s linear infinite;
+  filter: drop-shadow(0 0 22px rgba(0, 230, 118, 0.38));
+}
+
+@keyframes heroGradientFlow {
+  0%   { background-position: 0% center; }
+  100% { background-position: 220% center; }
+}
+
+.hero-micro-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.hero-micro-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: #d6e6f8;
+  background: rgba(7, 15, 29, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.hero-micro-pill svg {
+  color: var(--cyan);
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: -60%;
+  width: 42%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: skewX(-24deg);
+  animation: btnSheenSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes btnSheenSweep {
+  0%, 62% { left: -60%; }
+  100%    { left: 140%; }
+}
+
+/* Detailed Floating IDE Card inside Hero 3D Stage */
+.hero-3d-stage-cinematic {
+  max-width: 490px;
+  height: 256px;
+}
+
+.hero-ide-detailed {
+  left: 22px;
+  top: 22px;
+  width: 196px;
+  height: 132px;
+  padding: 9px 11px;
+  background: linear-gradient(155deg, rgba(8, 18, 36, 0.95), rgba(4, 10, 22, 0.92));
+  transition: border-color 0.28s ease;
+}
+
+.hero-ide-status {
+  margin-left: auto;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.hero-ide-code-wrap {
+  position: relative;
+  overflow: hidden;
+  height: 86px;
+}
+
+.hero-ide-scanbeam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: linear-gradient(180deg, transparent, rgba(0, 230, 118, 0.24), transparent);
+  border-top: 1px solid rgba(66, 255, 158, 0.45);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-ide-code-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.35;
+}
+
+.hero-ide-code-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-ide-lnum {
+  color: #64748b;
+  font-size: 0.56rem;
+  width: 14px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.hero-ide-ltxt.c-cyan { color: #5ce6ff; }
+.hero-ide-ltxt.c-emerald { color: #52ffaa; }
+.hero-ide-ltxt.c-purple { color: #d6b6ff; }
+
+/* Smooth 3D Slab Z-Expansion on Stage Hover */
+.slab-layer {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+.hero-3d-stack.expanded .slab-bottom { transform: translateZ(-40px); }
+.hero-3d-stack.expanded .slab-middle { transform: translateZ(-8px); }
+.hero-3d-stack.expanded .slab-upper  { transform: translateZ(24px); }
+
+.slab-highlight {
+  filter: brightness(1.18) drop-shadow(0 0 18px rgba(66, 255, 158, 0.45));
+}
+
+/* Interactive Crisp Single-Line Satellite Chips */
+.hero-3d-chip {
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.chip-stack-trace,
+.chip-stack-verify,
+.chip-stack-master {
+  width: 168px;
+}
+
+.chip-sub {
+  white-space: nowrap;
+}
+
+.chip-active-cyan {
+  border-color: rgba(0, 212, 255, 0.92) !important;
+  background: rgba(6, 24, 42, 0.92);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(0, 212, 255, 0.32);
+}
+
+.chip-active-purple {
+  border-color: rgba(176, 124, 255, 0.92) !important;
+  background: rgba(20, 12, 42, 0.92);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(168, 85, 247, 0.36);
+}
+
+.chip-active-emerald {
+  border-color: rgba(66, 255, 158, 0.92) !important;
+  background: rgba(6, 28, 22, 0.92);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(0, 230, 118, 0.32);
+}

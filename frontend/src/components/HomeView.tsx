@@ -105,28 +105,88 @@ export function HomeView({
   return (
     <div>
       {/* 1. Hero (compact so the scanner sits completely above the fold) */}
-      <SpringSection className="hero-banner" style={{ padding: '22px 26px', marginBottom: 16 }} delay={0.02}>
-        <div>
-          <div className="hero-badge">
+      <SpringSection className="hero-banner hero-banner-max" style={{ padding: '24px 28px', marginBottom: 16 }} delay={0.02}>
+        <div className="hero-copy-col">
+          <motion.div
+            className="hero-badge hero-badge-shimmer"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          >
             <Icon name="spark" size={13} />
-            Deterministic App Intelligence
-          </div>
-          <h2 className="hero-title" style={{ fontSize: '2rem', marginTop: 8 }}>
-            Turn Any Project into <span className="hero-title-accent">Deep Understanding</span>
-          </h2>
-          <p className="subtitle" style={{ marginTop: 8, maxWidth: 490, fontSize: '0.92rem' }}>
-            Paste your GitHub link below to trace UI actions to your database, test live browser flows, and check your understanding.
-          </p>
-          <div className="hero-actions" style={{ marginTop: 16 }}>
-            <button type="button" className="btn btn-pill" onClick={focusScanner}>
+            <span>Deterministic App Intelligence</span>
+            <span className="hero-badge-sep">·</span>
+            <span className="hero-badge-sub">Tree-sitter + Playwright</span>
+          </motion.div>
+
+          <motion.h2
+            className="hero-title"
+            style={{ fontSize: '2.15rem', marginTop: 10 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          >
+            Turn Any Project into{' '}
+            <span className="hero-title-accent hero-title-shimmer">Deep Understanding</span>
+          </motion.h2>
+
+          <motion.p
+            className="subtitle"
+            style={{ marginTop: 10, maxWidth: 495, fontSize: '0.93rem', color: '#b4c6df' }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          >
+            Paste your GitHub link below to trace every UI action to its function and database table, verify live browser flows, and master your own viva.
+          </motion.p>
+
+          <motion.div
+            className="hero-micro-strip"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className="hero-micro-pill">
+              <Icon name="spark" size={12} /> Zero LLM Key
+            </span>
+            <span className="hero-micro-pill">
+              <Icon name="code" size={12} /> Exact file:line Proof
+            </span>
+            <span className="hero-micro-pill">
+              <Icon name="shield" size={12} /> Static-Only Safe
+            </span>
+          </motion.div>
+
+          <motion.div
+            className="hero-actions"
+            style={{ marginTop: 16 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <motion.button
+              type="button"
+              className="btn btn-pill btn-sheen"
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+              onClick={focusScanner}
+            >
               <Icon name="github" size={15} />
               + Paste GitHub Link ↓
-            </button>
-            <button type="button" className="btn btn-secondary btn-pill" onClick={onTryDemo}>
+            </motion.button>
+            <motion.button
+              type="button"
+              className="btn btn-secondary btn-pill"
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+              onClick={onTryDemo}
+            >
               <Icon name="play" size={14} />
               Try a Demo
-            </button>
-          </div>
+            </motion.button>
+          </motion.div>
         </div>
         <HeroIllustration />
       </SpringSection>
