@@ -2702,3 +2702,51 @@ span code {
   border-color: rgba(0, 212, 255, 0.45);
   font-weight: 600;
 }
+
+
+/* Framer Motion layoutId Sliding Scan Tab Pill & Mobile Polish */
+.nav-pill {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-pill.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.nav-pill-active-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(0, 230, 118, 0.3), rgba(0, 212, 255, 0.26));
+  border: 1px solid rgba(66, 255, 158, 0.78);
+  box-shadow: 0 4px 18px rgba(0, 230, 118, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .hero-banner {
+    padding: 18px 16px;
+  }
+  .hero-title {
+    font-size: 1.55rem !important;
+  }
+  .hero-3d-stage-cinematic {
+    height: 210px;
+    transform: scale(0.86);
+    transform-origin: center;
+  }
+  .workflow-card-illustrated {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .workflow-mini-art {
+    align-self: flex-end;
+  }
+  .iso3d-badge {
+    display: none;
+  }
+}

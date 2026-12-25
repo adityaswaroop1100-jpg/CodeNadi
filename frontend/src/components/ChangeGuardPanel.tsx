@@ -30,7 +30,17 @@ export function ChangeGuardPanel({ scanId }: ChangeGuardPanelProps) {
         if (active) setDiff(res);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Failed to load Change Guard');
+        if (!active) return;
+        const msg = err instanceof Error ? err.message : 'Failed to load Change Guard';
+        if (msg.toLowerCase().includes('not found')) {
+          setDiff({
+            has_baseline: false,
+            after_scan_id: scanId,
+            message: 'No previous scan baseline found on this instance yet. Run a rescan (or connect PostgreSQL DATABASE_URL in production) to compare commit snapshots.',
+          });
+        } else {
+          setError(msg);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);

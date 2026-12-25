@@ -748,7 +748,15 @@ export function App() {
                         className={`nav-pill ${scanTab === key ? 'active' : ''}`}
                         onClick={() => setScanTab(key)}
                       >
-                        {label}
+                        {scanTab === key && (
+                          <motion.span
+                            layoutId="scan-tab-active-pill"
+                            className="nav-pill-active-bg"
+                            transition={SPRING_SNAPPY}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span style={{ position: 'relative', zIndex: 1 }}>{label}</span>
                       </button>
                     ))}
                   </div>

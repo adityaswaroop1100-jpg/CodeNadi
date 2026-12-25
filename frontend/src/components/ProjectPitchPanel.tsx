@@ -18,11 +18,15 @@ function cleanLabel(raw: string): string {
     .trim();
 }
 
+const RAW_DOM_LABEL_RE =
+  /(?:^document\.|^window\.|^console\.|^localStorage\.|^sessionStorage\.|querySelector|getElementById|^[a-z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*$)/;
+
 function isMeaningfulLabel(raw: string): boolean {
-  const cleaned = cleanLabel(raw);
+  const cleaned = cleanLabel(raw).replace(/\s*\((?:click|submit|change|input|keydown|keyup)\)/gi, '').trim();
   if (cleaned.length < 3 || cleaned.length > 48) return false;
   if (ICON_ONLY_RE.test(cleaned)) return false;
   if (GENERIC_CONTROL_RE.test(cleaned)) return false;
+  if (RAW_DOM_LABEL_RE.test(cleaned)) return false;
   if (/^(?:interactive\s+)?\w*button$/i.test(cleaned)) return false;
   return /[A-Za-z0-9]{2,}/.test(cleaned);
 }

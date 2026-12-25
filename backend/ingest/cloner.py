@@ -39,20 +39,31 @@ def _download_github_zipball(
             "git binary is unavailable and repository URL is not a standard public GitHub URL."
         )
     owner, repo = parsed
-    zip_url = f"https://api.github.com/repos/{owner}/{repo}/zipball"
+    zip_urls = [
+        f"https://api.github.com/repos/{owner}/{repo}/zipball",
+        f"https://github.com/{owner}/{repo}/archive/refs/heads/main.zip",
+        f"https://github.com/{owner}/{repo}/archive/refs/heads/master.zip",
+    ]
     headers = {
         "User-Agent": "CodeNadi/1.0",
         "Accept": "application/vnd.github+json",
     }
+    resp: httpx.Response | None = None
+    last_err: str | None = None
     try:
-        with httpx.Client(follow_redirects=True, timeout=min(timeout_seconds, 60)) as client:
-            resp = client.get(zip_url, headers=headers)
+        with httpx.Client(follow_redirects=True, timeout=min(timeout_seconds, 50)) as client:
+            for url in zip_urls:
+                r = client.get(url, headers=headers)
+                if r.status_code == 200:
+                    resp = r
+                    break
+                last_err = f"HTTP {r.status_code}"
     except httpx.HTTPError as exc:
         raise CloneError(f"Failed to download GitHub archive: {exc}") from exc
 
-    if resp.status_code != 200:
+    if resp is None or resp.status_code != 200:
         raise CloneError(
-            f"Failed to download GitHub repository archive (HTTP {resp.status_code}). "
+            f"Failed to download GitHub repository archive ({last_err or 'unknown error'}). "
             "Make sure the repository is public and the URL is correct."
         )
 
