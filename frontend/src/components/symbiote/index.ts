@@ -8,4 +8,5 @@ export { AmbientSymbioteFrame } from './AmbientSymbioteFrame';
 export { VenomShaderBackground } from './VenomShaderBackground';
 export { LivingCore } from './LivingCore';
 export { default as LiquidDrips } from './LiquidDrips';
+export { default as ScrollChrome } from './ScrollChrome';
 export { LiquidTransition, type LiquidTransitionProps } from '../motion/LiquidTransition';

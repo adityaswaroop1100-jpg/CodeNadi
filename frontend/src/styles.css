@@ -5159,3 +5159,56 @@ section > h2 {
     font-size: 1rem;
   }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   SCROLL CHROME — DYNAMIC --tint ON HEADER, SIDEBAR & SCROLLBAR
+   ══════════════════════════════════════════════════════════════════ */
+@property --tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8b5cf6;
+}
+
+:root {
+  --tint: #8b5cf6;
+  transition: --tint 0.5s ease;
+}
+
+:root[data-scroll='down'] {
+  --tint: #f472b6;
+}
+
+.topbar,
+.sidebar,
+.saas-topbar.topbar,
+.saas-sidebar.sidebar {
+  background: rgb(10 7 18 / 0.55) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  transition: background 0.4s, box-shadow 0.4s;
+}
+
+:root:is([data-scroll='up'], [data-scroll='down']) :is(.topbar, .sidebar, .saas-topbar.topbar, .saas-sidebar.sidebar) {
+  background: color-mix(in srgb, var(--tint) 14%, #0a0712e6) !important;
+}
+
+.topbar,
+.saas-topbar.topbar {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--tint) 60%, transparent),
+    0 10px 30px color-mix(in srgb, var(--tint) 18%, transparent) !important;
+}
+
+.sidebar,
+.saas-sidebar.sidebar {
+  border-right: none !important;
+  box-shadow:
+    1px 0 0 color-mix(in srgb, var(--tint) 50%, transparent),
+    10px 0 30px color-mix(in srgb, var(--tint) 12%, transparent) !important;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tint) #0a0712;
+}

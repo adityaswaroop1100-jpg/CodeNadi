@@ -30,11 +30,10 @@ import { IsometricBadge3D } from './components/Spatial3D';
 import {
   GooeySvgFilter,
   LiquidTransition,
-  ScrollProgressBar,
   WordReveal,
 } from './components/motion';
 import { SymbioteIntro } from './components/intro/SymbioteIntro';
-import { AmbientSymbioteFrame, LiquidDrips, VenomCursor, VenomShaderBackground } from './components/symbiote';
+import { LiquidDrips, ScrollChrome, VenomCursor, VenomShaderBackground } from './components/symbiote';
 import { Icon, StatusPill } from './components/ui';
 import { SPRING_SNAPPY } from './motion/config';
 import type {
@@ -420,9 +419,8 @@ export function App() {
     <MotionConfig reducedMotion="user">
     <VenomShaderBackground />
     <GooeySvgFilter />
-    <ScrollProgressBar />
+    <ScrollChrome />
     <LiquidDrips />
-    <AmbientSymbioteFrame />
     <VenomCursor />
     <SymbioteIntro />
     <div className="saas-frame">
@@ -441,7 +439,7 @@ export function App() {
       </AnimatePresence>
       {/* Left Collapsible Sidebar */}
       <aside
-        className={`saas-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}
+        className={`saas-sidebar sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}
         aria-label="Primary navigation"
       >
         <div>
@@ -532,7 +530,7 @@ export function App() {
       {/* Main Content Column */}
       <div className="saas-main">
         {/* Top Bar with Global Search + Alerts + User Profile */}
-        <header className="saas-topbar">
+        <header className="saas-topbar topbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1 }}>
             <button
               type="button"
