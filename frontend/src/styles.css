@@ -4617,3 +4617,64 @@ body::after {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   VERBATIM WEBGL VENOM SHADER BACKGROUND + TRANSPARENT SECTIONS
+   ══════════════════════════════════════════════════════════════════ */
+.venom-shader-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.saas-frame,
+.saas-main,
+.saas-content,
+.saas-topbar {
+  background: transparent !important;
+}
+
+.saas-topbar {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.saas-sidebar {
+  background: rgba(11, 7, 20, 0.36) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid rgba(139, 92, 246, 0.22) !important;
+}
+
+.ms-hero-grid {
+  background: transparent !important;
+  border-color: rgba(139, 92, 246, 0.28) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.card,
+.page-hero {
+  background: rgba(11, 7, 20, 0.42) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(139, 92, 246, 0.24) !important;
+}
+
+.flow-row,
+.fm-lang-card,
+.fm-tp-item,
+.activity-stat-tile,
+.activity-spark-box,
+.scan-list-row,
+.pulse-card {
+  background: rgba(15, 12, 23, 0.48) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
