@@ -26,7 +26,7 @@ import { PulseCards } from './components/PulseCards';
 import { ScanDirectoryView } from './components/ScanDirectoryView';
 import { SecurityExtrasPanel } from './components/SecurityExtrasPanel';
 import { VivaPanel } from './components/VivaPanel';
-import { Ambient3DOrbs, IsometricBadge3D } from './components/Spatial3D';
+import { IsometricBadge3D } from './components/Spatial3D';
 import {
   GooeySvgFilter,
   LiquidTransition,
@@ -34,7 +34,7 @@ import {
   WordReveal,
 } from './components/motion';
 import { SymbioteIntro } from './components/intro/SymbioteIntro';
-import { AmbientSymbioteFrame, VenomCursor } from './components/symbiote';
+import { AmbientSymbioteFrame, VenomBackground, VenomCursor } from './components/symbiote';
 import { Icon, StatusPill } from './components/ui';
 import { SPRING_SNAPPY } from './motion/config';
 import type {
@@ -418,13 +418,13 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+    <VenomBackground />
     <GooeySvgFilter />
     <ScrollProgressBar />
     <AmbientSymbioteFrame />
     <VenomCursor />
     <SymbioteIntro />
     <div className="saas-frame">
-      <Ambient3DOrbs />
       <AnimatePresence>
         {mobileNavOpen && (
           <motion.div

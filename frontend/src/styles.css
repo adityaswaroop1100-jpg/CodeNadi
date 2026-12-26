@@ -4495,3 +4495,125 @@ body {
     display: none !important;
   }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   PURE SVG + MOTION VENOM BACKGROUND (z-index: 0, base #0B0714)
+   Content sits above at z-index: 1 with translucent glass surfaces.
+   ══════════════════════════════════════════════════════════════════ */
+html, body, #root {
+  background-color: #0b0714 !important;
+  background-image: none !important;
+  min-height: 100vh;
+}
+
+/* Remove solid opaque grain layer that dulled background contrast */
+body::after {
+  display: none !important;
+}
+
+.venom-bg-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #0b0714;
+}
+
+.venom-bg-svg {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  display: block;
+}
+
+.venom-bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.venom-bg-glow-violet {
+  width: 56vw;
+  height: 56vw;
+  max-width: 720px;
+  max-height: 720px;
+  top: -12%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.56) 0%, rgba(139, 92, 246, 0.14) 55%, transparent 74%);
+}
+
+.venom-bg-glow-magenta {
+  width: 50vw;
+  height: 50vw;
+  max-width: 640px;
+  max-height: 640px;
+  top: 14%;
+  right: -10%;
+  background: radial-gradient(circle, rgba(224, 57, 139, 0.50) 0%, rgba(224, 57, 139, 0.12) 55%, transparent 74%);
+}
+
+.venom-bg-glow-violet-low {
+  width: 48vw;
+  height: 48vw;
+  max-width: 620px;
+  max-height: 620px;
+  bottom: -16%;
+  left: 28%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, rgba(224, 57, 139, 0.14) 55%, transparent 75%);
+}
+
+.venom-bg-spark {
+  position: absolute;
+  border-radius: 50%;
+  background: #f4f1fa;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.9), 0 0 24px rgba(224, 57, 139, 0.55);
+  will-change: transform, opacity;
+}
+
+.venom-bg-spark.is-acid {
+  background: #b6ff3b;
+  box-shadow: 0 0 12px rgba(182, 255, 59, 0.95), 0 0 22px rgba(182, 255, 59, 0.55);
+}
+
+/* Guarantee content sits cleanly at z-index: 1 above VenomBackground with translucent glass */
+.saas-frame {
+  position: relative;
+  z-index: 1 !important;
+  background: transparent !important;
+}
+
+.saas-main,
+.saas-content {
+  background: transparent !important;
+}
+
+.saas-sidebar {
+  background: linear-gradient(180deg, rgba(15, 12, 23, 0.72) 0%, rgba(11, 7, 20, 0.78) 100%) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.ms-hero-grid {
+  background:
+    linear-gradient(160deg, rgba(15, 12, 23, 0.56) 0%, rgba(11, 7, 20, 0.62) 100%) padding-box,
+    linear-gradient(135deg, rgba(139, 92, 246, 0.52), rgba(224, 57, 139, 0.34) 48%, rgba(244, 241, 250, 0.10)) border-box !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.card {
+  background: linear-gradient(160deg, rgba(15, 12, 23, 0.64) 0%, rgba(11, 7, 20, 0.70) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.page-hero {
+  background: linear-gradient(160deg, rgba(15, 12, 23, 0.58) 0%, rgba(11, 7, 20, 0.64) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}

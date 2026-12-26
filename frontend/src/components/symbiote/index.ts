@@ -5,4 +5,5 @@ export { Drip, DripEdge, type DripProps } from './Drip';
 export { VenomCursor } from './VenomCursor';
 export { FloatingObject, type FloatingObjectProps, type DepthLayer } from './FloatingObject';
 export { AmbientSymbioteFrame } from './AmbientSymbioteFrame';
+export { VenomBackground } from './VenomBackground';
 export { LiquidTransition, type LiquidTransitionProps } from '../motion/LiquidTransition';
