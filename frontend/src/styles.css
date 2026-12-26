@@ -1,24 +1,27 @@
 :root {
   color-scheme: dark;
-  --bg: #040711;
-  --bg-sidebar: rgba(6, 10, 20, 0.92);
-  --bg-elevated: rgba(11, 18, 32, 0.86);
-  --surface: rgba(12, 20, 36, 0.78);
-  --surface-solid: #0c1424;
-  --surface-alt: #142038;
-  --border: rgba(148, 163, 184, 0.15);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --text: #f8fbff;
-  --muted: #9eb4d0;
-  --emerald: #00e676;
-  --emerald-bright: #42ff9e;
-  --cyan: #00d4ff;
-  --purple: #9b6dff;
-  --violet: #c4a1ff;
-  --amber: #ffb800;
-  --rose: #ff5478;
+  --bg: #050507;
+  --bg-sidebar: rgba(7, 7, 11, 0.94);
+  --bg-elevated: rgba(12, 12, 18, 0.9);
+  --surface: rgba(11, 11, 16, 0.84);
+  --surface-solid: #0a0a0f;
+  --surface-alt: #13131d;
+  --border: rgba(139, 92, 246, 0.2);
+  --border-strong: rgba(163, 255, 18, 0.34);
+  --text: #f6f7fb;
+  --muted: #9ca3b8;
+  --emerald: #a3ff12;
+  --emerald-bright: #c5ff5c;
+  --acid: #a3ff12;
+  --acid-soft: #c5ff5c;
+  --cyan: #a78bfa;
+  --purple: #8b5cf6;
+  --violet: #8b5cf6;
+  --violet-bright: #b794ff;
+  --amber: #f59e0b;
+  --rose: #ff4d7d;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-display: 'Syne', 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-family: var(--font-sans);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
@@ -32,7 +35,7 @@
 }
 
 input[type='checkbox'] {
-  accent-color: var(--emerald);
+  accent-color: var(--acid);
   width: 16px;
   height: 16px;
   cursor: pointer;
@@ -42,21 +45,32 @@ body {
   margin: 0;
   color: var(--text);
   min-height: 100vh;
-  background-color: #040812;
+  background-color: #050507;
   background-image:
-    linear-gradient(180deg, rgba(4, 8, 18, 0.12) 0%, rgba(4, 8, 18, 0.65) 540px, #040812 780px),
-    radial-gradient(ellipse 68% 42% at 54% 12%, rgba(0, 230, 118, 0.14), transparent 64%),
-    url('/bg-night-mountains.jpg');
-  background-size: 100% 100%, 100% 100%, 100% auto;
-  background-position: top center, top center, center -24px;
-  background-repeat: no-repeat;
+    radial-gradient(ellipse 64% 40% at 18% 0%, rgba(139, 92, 246, 0.16), transparent 62%),
+    radial-gradient(ellipse 52% 36% at 84% 12%, rgba(163, 255, 18, 0.09), transparent 60%),
+    radial-gradient(ellipse 46% 38% at 50% 100%, rgba(139, 92, 246, 0.11), transparent 65%);
   background-attachment: fixed;
+}
+
+/* Subtle organic film grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.045;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
 }
 
 /* SaaS Frame */
 .saas-frame {
   display: flex;
   min-height: 100vh;
+  position: relative;
+  z-index: 3;
 }
 
 /* Collapsible Left Sidebar */
@@ -64,10 +78,9 @@ body {
   width: 248px;
   flex-shrink: 0;
   background:
-    linear-gradient(180deg, rgba(4, 8, 18, 0.32) 0%, rgba(4, 8, 18, 0.62) 22%, rgba(4, 8, 18, 0.56) 52%, rgba(4, 8, 18, 0.22) 72%, rgba(4, 8, 18, 0.88) 92%),
-    url('/bg-sidebar-cozy.jpg') center bottom / cover no-repeat,
-    #040812;
-  border-right: 1px solid rgba(148, 163, 184, 0.16);
+    linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, rgba(7, 7, 11, 0.96) 28%, rgba(5, 5, 7, 0.98) 100%);
+  border-right: 1px solid rgba(139, 92, 246, 0.18);
+  box-shadow: inset -1px 0 0 rgba(163, 255, 18, 0.06);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -75,7 +88,7 @@ body {
   position: sticky;
   top: 0;
   height: 100vh;
-  transition: width 0.18s ease;
+  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 30;
 }
 
@@ -3245,4 +3258,428 @@ span code {
   gap: 14px;
   font-size: 0.78rem;
   color: var(--muted);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   VENOM DARK KINETIC THEME — LIQUID SURFACES, BLOBS, CURSOR & HERO
+   ══════════════════════════════════════════════════════════════════ */
+h1, h2, h3, .hero-title, .page-hero-title, .brand-name {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+/* Glossy black cards with subtle violet/acid rim */
+.card {
+  background: linear-gradient(160deg, rgba(16, 16, 24, 0.92), rgba(8, 8, 13, 0.94));
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.card:hover {
+  border-color: rgba(139, 92, 246, 0.36);
+}
+
+.btn {
+  background: linear-gradient(135deg, #a3ff12 0%, #82e600 100%);
+  color: #050507;
+  font-weight: 700;
+  border: 1px solid rgba(163, 255, 18, 0.72);
+  box-shadow: 0 8px 24px rgba(163, 255, 18, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.btn:hover:not(:disabled) {
+  box-shadow: 0 12px 30px rgba(163, 255, 18, 0.34), 0 0 22px rgba(139, 92, 246, 0.26);
+}
+
+.btn-secondary {
+  background: linear-gradient(160deg, rgba(20, 18, 32, 0.94), rgba(10, 10, 16, 0.96));
+  color: #f6f7fb;
+  border: 1px solid rgba(139, 92, 246, 0.36);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: rgba(163, 255, 18, 0.55);
+  box-shadow: 0 10px 26px rgba(139, 92, 246, 0.28);
+}
+
+.venom-accent-text,
+.venom-accent-acid {
+  background: linear-gradient(110deg, #a3ff12 0%, #c5ff5c 45%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-name-accent {
+  color: #a3ff12;
+  text-shadow: 0 0 16px rgba(163, 255, 18, 0.45);
+}
+
+.nav-active-pill {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(163, 255, 18, 0.14)) !important;
+  border: 1px solid rgba(163, 255, 18, 0.42) !important;
+  box-shadow: 0 0 22px rgba(139, 92, 246, 0.24) !important;
+}
+
+.nav-pill-active-bg {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(163, 255, 18, 0.16)) !important;
+  border: 1px solid rgba(163, 255, 18, 0.45) !important;
+}
+
+/* Scroll Progress Bar */
+.venom-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  transform-origin: 0% 50%;
+  background: linear-gradient(90deg, #8b5cf6 0%, #a3ff12 65%, #c5ff5c 100%);
+  box-shadow: 0 0 14px rgba(163, 255, 18, 0.55);
+  z-index: 120;
+  pointer-events: none;
+}
+
+/* Desktop-only Organic Blob Cursor */
+.venom-blob-cursor {
+  position: fixed;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 56% 44% 62% 38% / 44% 58% 42% 56%;
+  pointer-events: none;
+  z-index: 110;
+  border: 1.5px solid rgba(163, 255, 18, 0.65);
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.26) 0%, rgba(163, 255, 18, 0.1) 60%, transparent 100%);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.38);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.venom-blob-cursor.is-interactive {
+  border-color: rgba(139, 92, 246, 0.92);
+  background: radial-gradient(circle, rgba(163, 255, 18, 0.34) 0%, rgba(139, 92, 246, 0.2) 65%, transparent 100%);
+}
+
+/* Liquid Page Transition Curtain */
+.venom-page-stage {
+  position: relative;
+}
+
+.venom-liquid-curtain {
+  position: fixed;
+  inset: 0;
+  background: #050507;
+  z-index: 90;
+  pointer-events: none;
+  border-bottom: 2px solid rgba(139, 92, 246, 0.65);
+  box-shadow: 0 12px 40px rgba(139, 92, 246, 0.35), 0 4px 16px rgba(163, 255, 18, 0.2);
+  will-change: transform;
+}
+
+.venom-liquid-curtain-edge {
+  position: absolute;
+  left: 0;
+  bottom: -44px;
+  width: 100%;
+  height: 46px;
+  display: block;
+}
+
+/* Gooey SVG Blobs & Dripping Dividers */
+.venom-goo-wrap {
+  position: absolute;
+  pointer-events: none;
+  filter: url(#venom-goo-filter);
+  z-index: 0;
+}
+
+.venom-goo-drop {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.venom-drip-divider {
+  width: 100%;
+  height: 26px;
+  margin: 4px 0 10px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.82;
+}
+
+.venom-drip-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Skippable Short Intro Splash (<1.25s) */
+.venom-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.22), #050507 62%);
+  display: grid;
+  place-items: center;
+}
+
+.venom-intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.venom-intro-orb {
+  width: 74px;
+  height: 74px;
+  border-radius: 44% 56% 52% 48% / 48% 44% 56% 52%;
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.32), rgba(163, 255, 18, 0.16));
+  border: 1.5px solid rgba(163, 255, 18, 0.65);
+  box-shadow: 0 0 36px rgba(139, 92, 246, 0.45), inset 0 0 18px rgba(163, 255, 18, 0.25);
+  display: grid;
+  place-items: center;
+}
+
+.venom-intro-glyph {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #a3ff12;
+}
+
+.venom-intro-brand {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #f6f7fb;
+}
+
+.venom-intro-bar-track {
+  width: 180px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.24);
+  overflow: hidden;
+}
+
+.venom-intro-bar-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #8b5cf6, #a3ff12);
+}
+
+.venom-intro-skip {
+  margin-top: 4px;
+  background: transparent;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.venom-intro-skip:hover {
+  color: #a3ff12;
+  border-color: rgba(163, 255, 18, 0.6);
+}
+
+/* Mobile Nav Backdrop */
+.venom-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 7, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 25;
+}
+
+/* Floating Developer Visuals Hero Stage */
+.venom-hero-stage {
+  position: relative;
+  min-height: 332px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(139, 92, 246, 0.26);
+  background:
+    radial-gradient(circle at 26% 24%, rgba(139, 92, 246, 0.22), transparent 56%),
+    radial-gradient(circle at 78% 76%, rgba(163, 255, 18, 0.14), transparent 52%),
+    linear-gradient(155deg, rgba(11, 11, 17, 0.94), rgba(5, 5, 8, 0.98));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 48px rgba(0, 0, 0, 0.55);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.venom-float-layer {
+  position: relative;
+  z-index: 2;
+}
+
+.venom-dev-window {
+  border-radius: 14px;
+  background: rgba(8, 8, 14, 0.92);
+  border: 1px solid rgba(139, 92, 246, 0.34);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(139, 92, 246, 0.16);
+  overflow: hidden;
+}
+
+.venom-dev-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.18);
+  background: rgba(15, 14, 24, 0.88);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.venom-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.venom-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.venom-code-body {
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.venom-terminal-card {
+  margin-top: 10px;
+  border-radius: 12px;
+  background: rgba(5, 5, 9, 0.96);
+  border: 1px solid rgba(163, 255, 18, 0.34);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(163, 255, 18, 0.12);
+  padding: 9px 11px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #c5ff5c;
+}
+
+.venom-cursor-blink {
+  display: inline-block;
+  width: 7px;
+  height: 12px;
+  margin-left: 3px;
+  vertical-align: middle;
+  background: #a3ff12;
+  animation: venomBlink 1s steps(1) infinite;
+}
+
+@keyframes venomBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.venom-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.venom-api-card {
+  border-radius: 12px;
+  background: rgba(10, 10, 16, 0.92);
+  border: 1px solid rgba(163, 255, 18, 0.32);
+  padding: 9px 11px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5);
+}
+
+.venom-git-card {
+  border-radius: 12px;
+  background: rgba(12, 11, 20, 0.92);
+  border: 1px solid rgba(139, 92, 246, 0.34);
+  padding: 9px 11px;
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5);
+}
+
+.venom-tech-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.venom-tech-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.38);
+  color: #e9d5ff;
+}
+
+.venom-tech-pill.acid {
+  background: rgba(163, 255, 18, 0.12);
+  border-color: rgba(163, 255, 18, 0.42);
+  color: #c5ff5c;
+}
+
+.venom-bracket-glyph {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 1;
+  user-select: none;
+}
+
+.venom-lazy-fallback {
+  padding: 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(139, 92, 246, 0.24);
+  background: rgba(10, 10, 16, 0.8);
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+/* Reduced motion & mobile performance guards */
+@media (max-width: 900px) {
+  .venom-hero-stage {
+    grid-template-columns: 1fr;
+    min-height: 250px;
+  }
+  .venom-hide-mobile {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venom-cursor-blink {
+    animation: none;
+  }
+  .venom-blob-cursor,
+  .venom-scroll-progress,
+  .venom-liquid-curtain {
+    display: none !important;
+  }
 }

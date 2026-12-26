@@ -1,4 +1,5 @@
 import type { ScanGraphResponse, ScanResponse } from '../types';
+import { AnimatedSkillBar } from './motion';
 import { VisualGraphCanvas } from './VisualGraphCanvas';
 
 interface ProjectOverviewProps {
@@ -92,19 +93,18 @@ export function ProjectOverview({ scan, graph, onNavigate }: ProjectOverviewProp
                     file_count: 0,
                   }))
               ).map((item, idx) => {
-                const colors = ['#38bdf8', '#22c55e', '#a78bfa', '#f59e0b', '#ec4899', '#14b8a6'];
+                const colors = ['#a3ff12', '#8b5cf6', '#c4b5fd', '#f59e0b', '#ec4899', '#14b8a6'];
                 return (
-                  <div
+                  <AnimatedSkillBar
                     key={item.language}
+                    percentage={item.percentage}
+                    color={colors[idx % colors.length]}
                     title={
                       item.file_count
                         ? `${item.language}: ${item.percentage}% (${item.file_count} files)`
                         : item.language
                     }
-                    style={{
-                      width: `${Math.max(item.percentage, 3)}%`,
-                      background: colors[idx % colors.length],
-                    }}
+                    delay={idx * 0.06}
                   />
                 );
               })}

@@ -1,5 +1,5 @@
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   compareScans,
   createScan,
@@ -17,20 +17,26 @@ import {
   runLiveTests,
   updateTestCredentialsSetting,
 } from './api';
-import { ChangeGuardPanel } from './components/ChangeGuardPanel';
 import { FeatureMap } from './components/FeatureMap';
 import { HomeView } from './components/HomeView';
 import { LiveTestPanel } from './components/LiveTestPanel';
 import { ProjectOverview } from './components/ProjectOverview';
 import { ProjectPitchPanel } from './components/ProjectPitchPanel';
-import { ProofCardPanel } from './components/ProofCardPanel';
 import { PulseCards } from './components/PulseCards';
-import { PageStage, SPRING_SNAPPY } from './components/MotionPrimitives';
 import { ScanDirectoryView } from './components/ScanDirectoryView';
 import { SecurityExtrasPanel } from './components/SecurityExtrasPanel';
-import { Ambient3DOrbs, IsometricBadge3D } from './components/Spatial3D';
-import { Icon, StatusPill } from './components/ui';
 import { VivaPanel } from './components/VivaPanel';
+import { Ambient3DOrbs, IsometricBadge3D } from './components/Spatial3D';
+import {
+  BlobCursor,
+  GooeySvgFilter,
+  IntroSplash,
+  LiquidTransition,
+  ScrollProgressBar,
+  WordReveal,
+} from './components/motion';
+import { Icon, StatusPill } from './components/ui';
+import { SPRING_SNAPPY } from './motion/config';
 import type {
   FindingItem,
   RescanComparison,
@@ -38,6 +44,13 @@ import type {
   ScanResponse,
   TestRunItem,
 } from './types';
+
+const ChangeGuardPanel = lazy(() =>
+  import('./components/ChangeGuardPanel').then((m) => ({ default: m.ChangeGuardPanel })),
+);
+const ProofCardPanel = lazy(() =>
+  import('./components/ProofCardPanel').then((m) => ({ default: m.ProofCardPanel })),
+);
 
 type PrimaryNav = 'home' | 'scans' | 'playground' | 'quizzes' | 'learn' | 'settings';
 type ScanSubTab = 'overview' | 'pitch' | 'features' | 'tests' | 'viva' | 'changeguard' | 'proof' | 'security';
@@ -405,8 +418,25 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+    <GooeySvgFilter />
+    <ScrollProgressBar />
+    <BlobCursor />
+    <IntroSplash />
     <div className="saas-frame">
       <Ambient3DOrbs />
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <motion.div
+            className="venom-mobile-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setMobileNavOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
       {/* Left Collapsible Sidebar */}
       <aside
         className={`saas-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}
@@ -691,8 +721,8 @@ export function App() {
             </section>
           )}
 
-          <AnimatePresence mode="wait">
-          <PageStage pageKey={primaryNav}>
+          <LiquidTransition pageKey={primaryNav}>
+          <Suspense fallback={<div className="venom-lazy-fallback">Loading workspace module…</div>}>
 
           {/* PAGE 1: HOME */}
           {primaryNav === 'home' && (
@@ -852,7 +882,7 @@ export function App() {
                 <div className="page-hero-top">
                   <div>
                     <div className="section-tag">Live Test Studio</div>
-                    <h2 className="page-hero-title">Playwright Browser Verification</h2>
+                    <WordReveal as="h2" text="Playwright Browser" accentText="Verification" className="page-hero-title" />
                     <p className="subtitle" style={{ maxWidth: 620 }}>
                       Test traced user flows against your live deployed URL, verify HTTP 2xx responses and visible UI changes, and catch console errors automatically.
                     </p>
@@ -921,7 +951,7 @@ export function App() {
                 <div className="page-hero-top">
                   <div>
                     <div className="section-tag">Viva Challenge Arena</div>
-                    <h2 className="page-hero-title">Prove You Understand Your Code</h2>
+                    <WordReveal as="h2" text="Prove You Understand" accentText="Your Code" className="page-hero-title" />
                     <p className="subtitle" style={{ maxWidth: 620 }}>
                       Answer graph-backed multiple-choice and rubric-graded questions generated directly from your repository&apos;s buttons, functions, and tables.
                     </p>
@@ -1199,7 +1229,7 @@ export function App() {
                 <div className="page-hero-top">
                   <div>
                     <div className="section-tag">Workspace Settings</div>
-                    <h2 className="page-hero-title">Account, Engine &amp; Safety Controls</h2>
+                    <WordReveal as="h2" text="Account, Engine &" accentText="Safety Controls" className="page-hero-title" />
                     <p className="subtitle" style={{ maxWidth: 640 }}>
                       Manage your GitHub session, inspect CodeNadi&apos;s deterministic analysis engine, and review privacy &amp; retention guardrails.
                     </p>
@@ -1365,8 +1395,8 @@ export function App() {
               </section>
             </div>
           )}
-          </PageStage>
-          </AnimatePresence>
+          </Suspense>
+          </LiquidTransition>
         </main>
       </div>
     </div>

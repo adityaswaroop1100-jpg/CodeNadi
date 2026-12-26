@@ -1,4 +1,4 @@
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react';
 import type { ReactNode } from 'react';
 
 interface Tilt3DCardProps {

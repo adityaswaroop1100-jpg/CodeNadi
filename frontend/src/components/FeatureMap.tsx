@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { EvidenceLabel, LanguageRole, ScanGraphResponse, ScanResponse, TracedFeature } from '../types';
+import { AnimatedSkillBar, DripDivider, Reveal } from './motion';
 import { VisualGraphCanvas } from './VisualGraphCanvas';
 
 interface FeatureMapProps {
@@ -343,13 +344,12 @@ export function FeatureMap({ features, unresolvedGuesses, graph, scan }: Feature
           {/* Proportional Language Composition Bar */}
           <div className="composition-bar fm-lang-bar" role="img" aria-label="Proportional language distribution">
             {languageBreakdown.map((item, idx) => (
-              <div
+              <AnimatedSkillBar
                 key={item.language}
+                percentage={item.percentage}
+                color={langColor(item.language, idx)}
                 title={`${item.language}: ${item.percentage}% (${item.file_count} files)`}
-                style={{
-                  width: `${Math.max(item.percentage, 3)}%`,
-                  background: langColor(item.language, idx),
-                }}
+                delay={idx * 0.06}
               />
             ))}
           </div>
@@ -387,6 +387,8 @@ export function FeatureMap({ features, unresolvedGuesses, graph, scan }: Feature
       )}
 
       {/* SECTION B: FEATURE MAP & CODE TRACE EXPLORER */}
+      <DripDivider tone="violet" />
+      <Reveal immediate>
       <section id="section-features" className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
           <div>
@@ -693,6 +695,7 @@ export function FeatureMap({ features, unresolvedGuesses, graph, scan }: Feature
           </div>
         )}
       </section>
+      </Reveal>
     </div>
   );
 }

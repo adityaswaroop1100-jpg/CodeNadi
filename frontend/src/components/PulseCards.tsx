@@ -1,4 +1,5 @@
 import type { ScanResponse } from '../types';
+import { AnimatedCounter, TiltCard } from './motion';
 
 interface PulseCardsProps {
   scan: ScanResponse;
@@ -25,7 +26,7 @@ function RadialGauge({
         cy="29"
         r={radius}
         fill="none"
-        stroke="rgba(148, 163, 184, 0.16)"
+        stroke="rgba(139, 92, 246, 0.22)"
         strokeWidth="5"
       />
       <circle
@@ -44,7 +45,7 @@ function RadialGauge({
         x="29"
         y="33"
         textAnchor="middle"
-        fill="#e2e8f0"
+        fill="#f6f7fb"
         fontSize="11"
         fontWeight="700"
       >
@@ -59,38 +60,44 @@ export function PulseCards({ scan }: PulseCardsProps) {
 
   return (
     <section aria-label="Pulse numbers" className="pulse-grid">
-      <div className="pulse-card pulse-card-verified" data-testid="pulse-verified">
-        <div>
-          <div className="pulse-label">Features Verified Working</div>
-          <div className="pulse-value" style={{ color: '#4ade80' }}>
-            {scan.pulse_verified}
+      <TiltCard glowTone="acid" maxTilt={5} className="pulse-card pulse-card-verified">
+        <div data-testid="pulse-verified" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 12 }}>
+          <div>
+            <div className="pulse-label">Features Verified Working</div>
+            <div className="pulse-value" style={{ color: '#a3ff12' }}>
+              <AnimatedCounter value={scan.pulse_verified} />
+            </div>
+            <div className="subtitle">Tested on live site via Playwright</div>
           </div>
-          <div className="subtitle">Tested on live site via Playwright</div>
+          <RadialGauge value={scan.pulse_verified} max={total} color="#a3ff12" />
         </div>
-        <RadialGauge value={scan.pulse_verified} max={total} color="#22c55e" />
-      </div>
+      </TiltCard>
 
-      <div className="pulse-card pulse-card-traced" data-testid="pulse-traced">
-        <div>
-          <div className="pulse-label">Features Traced to Code</div>
-          <div className="pulse-value" style={{ color: '#38bdf8' }}>
-            {scan.pulse_traced}
+      <TiltCard glowTone="violet" maxTilt={5} className="pulse-card pulse-card-traced">
+        <div data-testid="pulse-traced" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 12 }}>
+          <div>
+            <div className="pulse-label">Features Traced to Code</div>
+            <div className="pulse-value" style={{ color: '#c4b5fd' }}>
+              <AnimatedCounter value={scan.pulse_traced} />
+            </div>
+            <div className="subtitle">UI action → function → route/table</div>
           </div>
-          <div className="subtitle">UI action → function → route/table</div>
+          <RadialGauge value={scan.pulse_traced} max={total} color="#8b5cf6" />
         </div>
-        <RadialGauge value={scan.pulse_traced} max={total} color="#38bdf8" />
-      </div>
+      </TiltCard>
 
-      <div className="pulse-card pulse-card-viva" data-testid="pulse-viva">
-        <div>
-          <div className="pulse-label">Viva Questions Answered Correctly</div>
-          <div className="pulse-value" style={{ color: '#a78bfa' }}>
-            {scan.pulse_viva}
+      <TiltCard glowTone="dual" maxTilt={5} className="pulse-card pulse-card-viva">
+        <div data-testid="pulse-viva" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 12 }}>
+          <div>
+            <div className="pulse-label">Viva Questions Answered Correctly</div>
+            <div className="pulse-value" style={{ color: '#a78bfa' }}>
+              <AnimatedCounter value={scan.pulse_viva} />
+            </div>
+            <div className="subtitle">Understanding check from project graph</div>
           </div>
-          <div className="subtitle">Understanding check from project graph</div>
+          <RadialGauge value={scan.pulse_viva} max={Math.max(1, scan.pulse_viva || 1)} color="#a78bfa" />
         </div>
-        <RadialGauge value={scan.pulse_viva} max={Math.max(1, scan.pulse_viva || 1)} color="#a78bfa" />
-      </div>
+      </TiltCard>
     </section>
   );
 }
