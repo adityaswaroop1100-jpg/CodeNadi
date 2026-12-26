@@ -7,4 +7,5 @@ export { FloatingObject, type FloatingObjectProps, type DepthLayer } from './Flo
 export { AmbientSymbioteFrame } from './AmbientSymbioteFrame';
 export { VenomShaderBackground } from './VenomShaderBackground';
 export { LivingCore } from './LivingCore';
+export { default as LiquidDrips } from './LiquidDrips';
 export { LiquidTransition, type LiquidTransitionProps } from '../motion/LiquidTransition';

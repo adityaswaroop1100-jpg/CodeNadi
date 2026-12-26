@@ -9,14 +9,6 @@ import {
 import { useEffect, useState } from 'react';
 import { isTouchOrMobile } from '../../motion/config';
 
-const EDGE_DRIPS = [
-  { left: '8%', height: 22, delay: 0.4, duration: 5.8, tone: 'violet' as const },
-  { left: '24%', height: 16, delay: 1.9, duration: 6.6, tone: 'magenta' as const },
-  { left: '47%', height: 24, delay: 1.1, duration: 5.2, tone: 'violet' as const },
-  { left: '72%', height: 18, delay: 2.7, duration: 6.9, tone: 'acid' as const },
-  { left: '91%', height: 20, delay: 0.8, duration: 6.1, tone: 'magenta' as const },
-];
-
 const MICRO_DROPLETS = [
   { top: '18%', left: '2%', size: 8, duration: 8.4, delay: 0.2, drift: 14 },
   { top: '44%', right: '1.8%', size: 10, duration: 9.6, delay: 1.5, drift: -16 },
@@ -63,30 +55,13 @@ export function AmbientSymbioteFrame() {
 
   return (
     <div className="sym-ambient-frame" aria-hidden="true">
-      {/* Top breathing liquid meniscus + edge drips */}
+      {/* Top breathing liquid meniscus (thin drips replaced by LiquidDrips) */}
       <div className="sym-ambient-top">
         <motion.div
           className="sym-ambient-meniscus"
           animate={{ scaleY: [1, 1.18, 1] }}
           transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
         />
-        {EDGE_DRIPS.map((drip) => (
-          <motion.span
-            key={drip.left}
-            className={`sym-ambient-drip sym-tone-${drip.tone}`}
-            style={{ left: drip.left, height: drip.height }}
-            animate={{
-              scaleY: [0.4, 1.25, 0.9, 1.5, 0.4],
-              opacity: [0.35, 0.85, 0.65, 0.9, 0.35],
-            }}
-            transition={{
-              duration: drip.duration,
-              delay: drip.delay,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
       </div>
 
       {/* Left scroll-following tendril line */}

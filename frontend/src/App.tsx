@@ -34,7 +34,7 @@ import {
   WordReveal,
 } from './components/motion';
 import { SymbioteIntro } from './components/intro/SymbioteIntro';
-import { AmbientSymbioteFrame, VenomCursor, VenomShaderBackground } from './components/symbiote';
+import { AmbientSymbioteFrame, LiquidDrips, VenomCursor, VenomShaderBackground } from './components/symbiote';
 import { Icon, StatusPill } from './components/ui';
 import { SPRING_SNAPPY } from './motion/config';
 import type {
@@ -421,6 +421,7 @@ export function App() {
     <VenomShaderBackground />
     <GooeySvgFilter />
     <ScrollProgressBar />
+    <LiquidDrips />
     <AmbientSymbioteFrame />
     <VenomCursor />
     <SymbioteIntro />
