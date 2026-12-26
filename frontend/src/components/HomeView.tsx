@@ -112,53 +112,39 @@ export function HomeView({
 
   return (
     <div>
-      {/* 1. Venom Kinetic Hero */}
-      <Reveal immediate className="hero-banner hero-banner-max" style={{ padding: '24px 28px', marginBottom: 14 }}>
-        <div className="hero-copy-col" style={{ position: 'relative', zIndex: 3 }}>
-          <div className="hero-badge hero-badge-shimmer">
-            <Icon name="spark" size={13} />
-            <span>Deterministic App Intelligence</span>
-            <span className="hero-badge-sep">·</span>
-            <span className="hero-badge-sub">Tree-sitter + Playwright</span>
+      {/* 1. Midnight Symbiote Editorial Hero (12-col grid, oversized headline, 1 clear CTA, sculpted centerpiece) */}
+      <Reveal immediate className="ms-hero-grid">
+        <div className="ms-hero-copy">
+          <div className="ms-eyebrow">
+            <span className="ms-eyebrow-dot" />
+            <span>Static AST · Live Verification · Viva</span>
           </div>
 
           <WordReveal
-            as="h2"
-            text="Turn Any Project into"
-            accentText="Deep Understanding"
-            className="hero-title"
-            style={{ fontSize: '2.2rem', marginTop: 12 }}
+            as="h1"
+            text="Understand every"
+            accentText="living line."
+            className="ms-hero-headline"
+            accentClassName="ms-headline-accent"
           />
 
-          <p className="subtitle" style={{ marginTop: 10, maxWidth: 495, fontSize: '0.94rem', color: '#c4cadb' }}>
-            Paste your GitHub link below to trace every UI action to its function and database table, verify live browser flows, and master your own viva.
+          <p className="ms-hero-lead">
+            Paste any GitHub repository to trace UI actions to exact files and database tables, verify live browser flows, and master your project defense.
           </p>
 
-          <div className="hero-micro-strip">
-            <span className="hero-micro-pill">
-              <Icon name="spark" size={12} /> Zero LLM Key
-            </span>
-            <span className="hero-micro-pill">
-              <Icon name="code" size={12} /> Exact file:line Proof
-            </span>
-            <span className="hero-micro-pill">
-              <Icon name="shield" size={12} /> Static-Only Safe
-            </span>
-          </div>
-
-          <div className="hero-actions" style={{ marginTop: 18 }}>
-            <MagneticButton className="btn btn-pill btn-sheen" onClick={focusScanner}>
-              <Icon name="github" size={15} />
-              + Paste GitHub Link ↓
+          <div className="ms-hero-cta-row">
+            <MagneticButton className="ms-btn-acid" onClick={focusScanner}>
+              Scan a Repository →
             </MagneticButton>
-            <MagneticButton className="btn btn-secondary btn-pill" onClick={onTryDemo}>
-              <Icon name="play" size={14} />
-              Try a Demo
-            </MagneticButton>
+            <button type="button" className="ms-link-subtle" onClick={onTryDemo}>
+              Try live demo
+            </button>
           </div>
         </div>
 
-        <HeroIllustration />
+        <div className="ms-hero-visual">
+          <HeroIllustration />
+        </div>
       </Reveal>
 
       <DripDivider tone="violet" />

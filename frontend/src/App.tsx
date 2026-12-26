@@ -28,13 +28,13 @@ import { SecurityExtrasPanel } from './components/SecurityExtrasPanel';
 import { VivaPanel } from './components/VivaPanel';
 import { Ambient3DOrbs, IsometricBadge3D } from './components/Spatial3D';
 import {
-  BlobCursor,
   GooeySvgFilter,
-  IntroSplash,
   LiquidTransition,
   ScrollProgressBar,
   WordReveal,
 } from './components/motion';
+import { SymbioteIntro } from './components/intro/SymbioteIntro';
+import { AmbientSymbioteFrame, VenomCursor } from './components/symbiote';
 import { Icon, StatusPill } from './components/ui';
 import { SPRING_SNAPPY } from './motion/config';
 import type {
@@ -420,8 +420,9 @@ export function App() {
     <MotionConfig reducedMotion="user">
     <GooeySvgFilter />
     <ScrollProgressBar />
-    <BlobCursor />
-    <IntroSplash />
+    <AmbientSymbioteFrame />
+    <VenomCursor />
+    <SymbioteIntro />
     <div className="saas-frame">
       <Ambient3DOrbs />
       <AnimatePresence>

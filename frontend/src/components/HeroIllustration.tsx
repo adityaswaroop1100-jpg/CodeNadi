@@ -1,14 +1,20 @@
-import { motion, useInView, useMotionValue, useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
-import { FloatingElement, GooeyBlob } from './motion';
+import { useInView, useMotionValue, useReducedMotion, useSpring, useTransform, motion } from 'motion/react';
+import { useId, useRef } from 'react';
+import { FloatingObject, GooLayer } from './symbiote';
 
-const TERMINAL_COMMANDS = [
-  { cmd: 'codenadi scan github.com/acme/app', out: '✓ 42 UI flows traced · 0 executed' },
-  { cmd: 'playwright test --live --verify', out: '✓ 12/12 HTTP 200 · 0 console errors' },
-  { cmd: 'viva grade --source=graph-rubric', out: '✓ 9/10 mastery · file:line verified' },
+/**
+ * Matching 4-segment closed Bezier silhouettes for the sculpted centerpiece form.
+ * Slow, meditative 9.5s breathing morph — one signature hero effect per screen.
+ */
+const CENTERPIECE_PATHS = [
+  'M180,34 C244,24 316,74 310,152 C304,230 250,298 172,294 C94,290 36,232 42,154 C48,76 116,44 180,34 Z',
+  'M196,28 C268,46 318,108 300,184 C282,260 220,308 148,290 C76,272 32,208 50,132 C68,56 124,10 196,28 Z',
+  'M162,32 C232,16 302,68 314,144 C326,220 264,294 188,302 C112,310 46,254 36,178 C26,102 92,48 162,32 Z',
+  'M180,34 C244,24 316,74 310,152 C304,230 250,298 172,294 C94,290 36,232 42,154 C48,76 116,44 180,34 Z',
 ];
 
 export function HeroIllustration() {
+  const uid = useId().replace(/:/g, '');
   const stageRef = useRef<HTMLDivElement>(null);
   const inView = useInView(stageRef, { margin: '80px' });
   const reduced = useReducedMotion();
@@ -16,36 +22,17 @@ export function HeroIllustration() {
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
 
-  const [cmdIdx, setCmdIdx] = useState(0);
-  const [typedLen, setTypedLen] = useState(TERMINAL_COMMANDS[0].cmd.length);
-
-  // Live typing effect that pauses when off-screen or reduced-motion is enabled
-  useEffect(() => {
-    if (reduced) {
-      setTypedLen(TERMINAL_COMMANDS[cmdIdx].cmd.length);
-      return;
-    }
-    if (!inView) return;
-
-    const full = TERMINAL_COMMANDS[cmdIdx].cmd;
-    if (typedLen < full.length) {
-      const t = window.setTimeout(() => setTypedLen((n) => n + 1), 36);
-      return () => window.clearTimeout(t);
-    }
-    const pause = window.setTimeout(() => {
-      setCmdIdx((i) => (i + 1) % TERMINAL_COMMANDS.length);
-      setTypedLen(0);
-    }, 2600);
-    return () => window.clearTimeout(pause);
-  }, [cmdIdx, typedLen, inView, reduced]);
+  // Subtle reactive tilt on the central sculpted liquid form
+  const smoothX = useSpring(pointerX, { stiffness: 140, damping: 28, mass: 0.9 });
+  const smoothY = useSpring(pointerY, { stiffness: 140, damping: 28, mass: 0.9 });
+  const orbX = useTransform(smoothX, [-1, 1], [-14, 14]);
+  const orbY = useTransform(smoothY, [-1, 1], [-10, 10]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (reduced || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    pointerX.set(nx);
-    pointerY.set(ny);
+    pointerX.set(((e.clientX - rect.left) / rect.width) * 2 - 1);
+    pointerY.set(((e.clientY - rect.top) / rect.height) * 2 - 1);
   };
 
   const handleMouseLeave = () => {
@@ -53,197 +40,131 @@ export function HeroIllustration() {
     pointerY.set(0);
   };
 
-  const activeCmd = TERMINAL_COMMANDS[cmdIdx];
-  const typedText = activeCmd.cmd.slice(0, typedLen);
-  const doneTyping = typedLen >= activeCmd.cmd.length;
+  const active = inView && !reduced;
 
   return (
     <div
       ref={stageRef}
-      className="venom-hero-stage"
-      aria-label="Floating developer workspace showing code trace, terminal, git graph, and API response"
+      className="ms-hero-stage"
+      aria-label="Midnight Symbiote centerpiece with floating code trace and glass chips"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Organic gooey metaball backdrop */}
-      <GooeyBlob tone="dual" size={260} style={{ top: -40, left: -24 }} />
-      <GooeyBlob tone="acid" size={180} style={{ bottom: -50, right: -10 }} />
+      {/* Ambient violet + magenta radial aura (8% accent budget) */}
+      <div className="ms-hero-aura" aria-hidden="true" />
 
-      {/* Floating decorative developer brackets (hidden on mobile, strictly behind cards) */}
-      <FloatingElement
-        amplitude={10}
-        rotateRange={6}
-        duration={6.8}
-        depth={22}
+      {/* CENTERPIECE: Single sculpted glossy symbiote liquid form */}
+      <motion.div
+        className="ms-centerpiece-wrap"
+        style={{ x: reduced ? 0 : orbX, y: reduced ? 0 : orbY }}
+        aria-hidden="true"
+      >
+        <GooLayer organicSurface displacementScale={18} style={{ width: '100%', height: '100%' }}>
+          <svg viewBox="0 0 360 330" className="ms-centerpiece-svg">
+            <defs>
+              <radialGradient id={`ms-body-${uid}`} cx="36%" cy="28%" r="72%">
+                <stop offset="0%" stopColor="#261f3a" />
+                <stop offset="44%" stopColor="#0F0C17" />
+                <stop offset="82%" stopColor="#050408" />
+                <stop offset="100%" stopColor="rgba(139, 92, 246, 0.55)" />
+              </radialGradient>
+              <linearGradient id={`ms-rim-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#F4F1FA" stopOpacity="0.68" />
+                <stop offset="48%" stopColor="#8B5CF6" stopOpacity="0.88" />
+                <stop offset="100%" stopColor="#E0398B" stopOpacity="0.72" />
+              </linearGradient>
+            </defs>
+
+            <motion.path
+              d={CENTERPIECE_PATHS[0]}
+              fill={`url(#ms-body-${uid})`}
+              stroke={`url(#ms-rim-${uid})`}
+              strokeWidth="2.2"
+              animate={active ? { d: CENTERPIECE_PATHS } : { d: CENTERPIECE_PATHS[0] }}
+              transition={{ duration: 9.6, repeat: Infinity, ease: 'easeInOut' }}
+            />
+
+            {/* Crisp wet specular highlight */}
+            <motion.path
+              d="M96,104 C122,66 174,52 216,66"
+              fill="none"
+              stroke="#F4F1FA"
+              strokeOpacity="0.54"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              animate={active ? { opacity: [0.38, 0.68, 0.38] } : { opacity: 0.45 }}
+              transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <circle cx="234" cy="78" r="3.2" fill="#B6FF3B" fillOpacity="0.72" />
+          </svg>
+        </GooLayer>
+      </motion.div>
+
+      {/* FLOATING CODE WINDOW (Near depth, slow & unsynchronized) */}
+      <FloatingObject
+        depth="near"
+        travelX={7}
+        travelY={9}
+        rotateDeg={0.8}
+        duration={9.2}
+        delay={0.3}
+        pointerX={pointerX}
+        pointerY={pointerY}
+        className="ms-float-code"
+      >
+        <div className="ms-glass-card">
+          <div className="ms-glass-header">
+            <span className="ms-dot-acid" />
+            <span className="mono">trace.graph.ts</span>
+          </div>
+          <div className="ms-glass-code mono">
+            <div>
+              <span className="ms-tok-violet">trace</span>
+              <span className="ms-tok-muted">(</span>
+              <span className="ms-tok-text">&apos;Save Note&apos;</span>
+              <span className="ms-tok-muted">)</span>
+            </div>
+            <div className="ms-tok-muted">→ App.tsx:42 · notes</div>
+          </div>
+        </div>
+      </FloatingObject>
+
+      {/* FLOATING GLASS CHIP 1 (Mid depth, unsynchronized) */}
+      <FloatingObject
+        depth="mid"
+        travelX={9}
+        travelY={8}
+        rotateDeg={-1.1}
+        duration={10.4}
+        delay={1.7}
+        pointerX={pointerX}
+        pointerY={pointerY}
+        className="ms-float-chip-top"
+      >
+        <div className="ms-glass-chip">
+          <span className="ms-chip-dot ms-chip-dot-violet" />
+          <span className="mono">AST · 0 exec</span>
+        </div>
+      </FloatingObject>
+
+      {/* FLOATING GLASS CHIP 2 (Mid depth, staggered vertically to avoid crowding) */}
+      <FloatingObject
+        depth="mid"
+        travelX={8}
+        travelY={10}
+        rotateDeg={1.0}
+        duration={8.6}
+        delay={2.8}
         pointerX={pointerX}
         pointerY={pointerY}
         hideOnMobile
-        ariaHidden
-        className="venom-bracket-glyph"
-        style={{ top: 10, right: 16, fontSize: '1.15rem', color: 'rgba(163, 255, 18, 0.34)' }}
+        className="ms-float-chip-bottom"
       >
-        &lt;/&gt;
-      </FloatingElement>
-
-      <FloatingElement
-        amplitude={8}
-        rotateRange={-5}
-        duration={7.4}
-        delay={0.8}
-        depth={20}
-        pointerX={pointerX}
-        pointerY={pointerY}
-        hideOnMobile
-        ariaHidden
-        className="venom-bracket-glyph"
-        style={{ bottom: 10, left: 16, fontSize: '1.1rem', color: 'rgba(139, 92, 246, 0.42)' }}
-      >
-        {'{ }'}
-      </FloatingElement>
-
-      {/* LEFT COLUMN: Code Editor Window + Live Typing Terminal */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, position: 'relative', zIndex: 2 }}>
-        <FloatingElement
-          amplitude={6}
-          rotateRange={1.2}
-          duration={5.4}
-          depth={10}
-          pointerX={pointerX}
-          pointerY={pointerY}
-        >
-          <div className="venom-dev-window">
-            <div className="venom-dev-bar">
-              <span className="venom-dots">
-                <span className="venom-dot" style={{ background: '#ff4d7d' }} />
-                <span className="venom-dot" style={{ background: '#f59e0b' }} />
-                <span className="venom-dot" style={{ background: '#a3ff12' }} />
-              </span>
-              <span className="mono" style={{ color: '#c4b5fd' }}>trace.graph.ts</span>
-              <span className="mono" style={{ color: '#a3ff12', fontSize: '0.64rem' }}>AST</span>
-            </div>
-            <div className="venom-code-body">
-              <div>
-                <span style={{ color: '#8b5cf6' }}>const</span>{' '}
-                <span style={{ color: '#f6f7fb' }}>flow</span> ={' '}
-                <span style={{ color: '#a3ff12' }}>traceUI</span>(
-                <span style={{ color: '#c5ff5c' }}>&apos;Save&apos;</span>);
-              </div>
-              <div>
-                <span style={{ color: '#9ca3b8' }}>// App.tsx:42 → insert(notes)</span>
-              </div>
-              <div>
-                <span style={{ color: '#8b5cf6' }}>expect</span>(flow.table).
-                <span style={{ color: '#a3ff12' }}>toBe</span>(
-                <span style={{ color: '#c5ff5c' }}>&apos;notes&apos;</span>);
-              </div>
-            </div>
-          </div>
-        </FloatingElement>
-
-        <FloatingElement
-          amplitude={5}
-          rotateRange={-1.1}
-          duration={6.2}
-          delay={0.4}
-          depth={15}
-          pointerX={pointerX}
-          pointerY={pointerY}
-        >
-          <div className="venom-terminal-card" aria-live="off">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, color: '#9ca3b8', fontSize: '0.64rem' }}>
-              <span style={{ color: '#a3ff12' }}>●</span> terminal · zsh
-            </div>
-            <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              <span style={{ color: '#8b5cf6' }}>$</span> {typedText}
-              <span className="venom-cursor-blink" />
-            </div>
-            <motion.div
-              key={cmdIdx}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: doneTyping ? 1 : 0.35 }}
-              transition={{ duration: 0.2 }}
-              style={{ marginTop: 3, color: '#a78bfa', fontSize: '0.66rem' }}
-            >
-              {activeCmd.out}
-            </motion.div>
-          </div>
-        </FloatingElement>
-      </div>
-
-      {/* RIGHT COLUMN: API Response Card + Git Branch Graph + Tech Stack Pills */}
-      <div className="venom-right-stack">
-        <FloatingElement
-          amplitude={7}
-          rotateRange={1.6}
-          duration={5.0}
-          delay={0.25}
-          depth={16}
-          pointerX={pointerX}
-          pointerY={pointerY}
-        >
-          <div className="venom-api-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-              <span style={{ color: '#a3ff12', fontWeight: 700 }}>200 OK</span>
-              <span style={{ color: '#9ca3b8', fontSize: '0.64rem' }}>POST /api/scans</span>
-            </div>
-            <div style={{ color: '#e2e8f0', lineHeight: 1.45 }}>
-              {'{ '}
-              <span style={{ color: '#a78bfa' }}>&quot;traced&quot;</span>: <span style={{ color: '#a3ff12' }}>42</span>,{' '}
-              <span style={{ color: '#a78bfa' }}>&quot;verified&quot;</span>: <span style={{ color: '#a3ff12' }}>12</span>
-              {' }'}
-            </div>
-          </div>
-        </FloatingElement>
-
-        <FloatingElement
-          amplitude={6}
-          rotateRange={-1.5}
-          duration={5.9}
-          delay={0.6}
-          depth={14}
-          pointerX={pointerX}
-          pointerY={pointerY}
-          hideOnMobile
-        >
-          <div className="venom-git-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-              <span className="mono" style={{ fontSize: '0.66rem', color: '#e9d5ff', fontWeight: 600 }}>
-                git graph
-              </span>
-              <span className="mono" style={{ fontSize: '0.62rem', color: '#a3ff12' }}>
-                main ← feat/trace
-              </span>
-            </div>
-            <svg viewBox="0 0 180 38" width="100%" height="36" aria-hidden="true">
-              <path d="M 14 26 L 166 26" stroke="#8b5cf6" strokeWidth="2.2" fill="none" />
-              <path d="M 46 26 C 64 26, 66 10, 88 10 L 122 10 C 138 10, 142 26, 156 26" stroke="#a3ff12" strokeWidth="2" fill="none" />
-              <circle cx="18" cy="26" r="4" fill="#8b5cf6" />
-              <circle cx="50" cy="26" r="4" fill="#8b5cf6" />
-              <circle cx="94" cy="10" r="4" fill="#a3ff12" />
-              <circle cx="122" cy="10" r="4" fill="#a3ff12" />
-              <circle cx="160" cy="26" r="4.5" fill="#a3ff12" stroke="#050507" strokeWidth="1.5" />
-            </svg>
-          </div>
-        </FloatingElement>
-
-        <FloatingElement
-          amplitude={4}
-          rotateRange={1}
-          duration={6.5}
-          delay={0.9}
-          depth={12}
-          pointerX={pointerX}
-          pointerY={pointerY}
-        >
-          <div className="venom-tech-strip">
-            <span className="venom-tech-pill acid">TS</span>
-            <span className="venom-tech-pill">React</span>
-            <span className="venom-tech-pill">AST</span>
-            <span className="venom-tech-pill acid">SQL</span>
-            <span className="venom-tech-pill">Playwright</span>
-          </div>
-        </FloatingElement>
-      </div>
+        <div className="ms-glass-chip">
+          <span className="ms-chip-dot ms-chip-dot-magenta" />
+          <span className="mono">200 OK · Verified</span>
+        </div>
+      </FloatingObject>
     </div>
   );
 }

@@ -1,83 +1,95 @@
 /**
- * Centralized Motion Configuration for CodeNadi ("Venom" Dark Kinetic System).
- * All springs, easings, durations, viewport settings, and reusable variants live here.
+ * Centralized Motion Configuration — "Midnight Symbiote" (Awwwards-grade restraint).
+ * Smooth critically-damped springs (no cheap bounce), 600-900ms reveals, <200ms hover response.
  */
 
-export const VENOM_COLORS = {
-  bg: '#050507',
-  surface: '#0b0b10',
-  surfaceGloss: '#111119',
+export const MIDNIGHT_COLORS = {
+  bg: '#050408',
+  surface: '#0F0C17',
+  surfaceRaised: '#191426',
   violet: '#8B5CF6',
+  magenta: '#E0398B',
+  acid: '#B6FF3B',
+  text: '#F4F1FA',
+  muted: '#A49DB5',
+} as const;
+
+// Backwards-compatible alias
+export const VENOM_COLORS = {
+  bg: MIDNIGHT_COLORS.bg,
+  surface: MIDNIGHT_COLORS.surface,
+  surfaceGloss: MIDNIGHT_COLORS.surfaceRaised,
+  violet: MIDNIGHT_COLORS.violet,
   violetBright: '#A78BFA',
-  acid: '#A3FF12',
-  acidSoft: '#C5FF5C',
+  acid: MIDNIGHT_COLORS.acid,
+  acidSoft: '#D1FF7A',
 } as const;
 
 export const EASE_VENOM = [0.22, 1, 0.36, 1] as const;
-export const EASE_LIQUID = [0.76, 0, 0.24, 1] as const;
+export const EASE_LIQUID = [0.22, 1, 0.36, 1] as const;
 
+// Smooth, critically-damped springs — zero cheap overshoot/bounce
 export const SPRING_SNAPPY = {
   type: 'spring' as const,
-  stiffness: 420,
-  damping: 30,
-  mass: 0.8,
+  stiffness: 320,
+  damping: 34,
+  mass: 0.9,
 };
 
 export const SPRING_GENTLE = {
   type: 'spring' as const,
-  stiffness: 240,
-  damping: 26,
-  mass: 0.95,
+  stiffness: 200,
+  damping: 30,
+  mass: 1.0,
 };
 
 export const SPRING_MAGNETIC = {
   type: 'spring' as const,
-  stiffness: 320,
-  damping: 20,
-  mass: 0.55,
+  stiffness: 280,
+  damping: 28,
+  mass: 0.65,
 };
 
 export const SPRING_TILT = {
-  stiffness: 260,
-  damping: 24,
-  mass: 0.6,
+  stiffness: 220,
+  damping: 30,
+  mass: 0.8,
 };
 
 export const SPRING_CURSOR = {
-  stiffness: 360,
-  damping: 28,
-  mass: 0.45,
+  stiffness: 300,
+  damping: 32,
+  mass: 0.5,
 };
 
 export const SPRING_PROGRESS = {
-  stiffness: 180,
-  damping: 30,
+  stiffness: 160,
+  damping: 32,
   restDelta: 0.001,
 };
 
 export const DURATIONS = {
-  fast: 0.22,
-  base: 0.38,
-  slow: 0.6,
-  liquidSweep: 0.52,
-  introTotalMs: 1250,
+  hover: 0.18,
+  fast: 0.24,
+  base: 0.72,
+  slow: 0.88,
+  liquidSweep: 0.58,
+  introTotalMs: 1150,
 } as const;
 
 export const VIEWPORT_ONCE = {
   once: true,
-  amount: 0.12,
+  amount: 0.14,
 } as const;
 
 export const revealVariants = {
   hidden: {
     opacity: 0,
-    y: 22,
-    scale: 0.985,
+    y: 24,
   },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: {
       duration: DURATIONS.base,
       ease: EASE_VENOM,
@@ -89,8 +101,8 @@ export const staggerContainerVariants = {
   hidden: {},
   visible: {
     transition: {
-      delayChildren: 0.04,
-      staggerChildren: 0.06,
+      delayChildren: 0.06,
+      staggerChildren: 0.08,
     },
   },
 };
@@ -98,13 +110,15 @@ export const staggerContainerVariants = {
 export const wordRevealVariants = {
   hidden: {
     opacity: 0,
-    y: 18,
+    y: 20,
+    filter: 'blur(6px)',
   },
   visible: {
     opacity: 1,
     y: 0,
+    filter: 'blur(0px)',
     transition: {
-      duration: 0.42,
+      duration: 0.68,
       ease: EASE_VENOM,
     },
   },
@@ -127,7 +141,7 @@ export const liquidCurtainVariants = {
     scaleY: 1,
     originY: 1,
     transition: {
-      duration: 0.34,
+      duration: 0.36,
       ease: EASE_LIQUID,
     },
   },
@@ -138,16 +152,15 @@ export const pageContentVariants = {
   animate: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.36, delay: 0.08, ease: EASE_VENOM },
+    transition: { duration: 0.64, delay: 0.06, ease: EASE_VENOM },
   },
   exit: {
     opacity: 0,
-    y: -10,
-    transition: { duration: 0.2, ease: EASE_VENOM },
+    y: -8,
+    transition: { duration: 0.22, ease: EASE_VENOM },
   },
 };
 
-/** Detect coarse pointer / mobile viewport safely (works in jsdom tests too). */
 export function isTouchOrMobile(): boolean {
   if (typeof window === 'undefined') return false;
   const coarse =

@@ -12,7 +12,6 @@ import {
   VIEWPORT_ONCE,
   revealVariants,
   staggerContainerVariants,
-  wordRevealVariants,
 } from '../../motion/config';
 
 export interface RevealProps extends Omit<HTMLMotionProps<'div'>, 'children'> {
@@ -135,7 +134,24 @@ export function RevealItem({
   );
 }
 
-/** Word-by-word animated heading reveal. Preserves accessible full text. */
+export const blurLiquidWordVariants = {
+  hidden: {
+    opacity: 0,
+    y: 18,
+    filter: 'blur(8px)',
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.48,
+      ease: EASE_VENOM,
+    },
+  },
+};
+
+/** Word-by-word animated heading reveal emerging from blur & liquid (0.06s stagger). */
 export function WordReveal({
   text,
   accentText,
@@ -188,7 +204,7 @@ export function WordReveal({
         visible: {
           transition: {
             delayChildren: delay,
-            staggerChildren: 0.055,
+            staggerChildren: 0.06,
           },
         },
       }}
@@ -197,10 +213,10 @@ export function WordReveal({
       {baseWords.map((word, idx) => (
         <span
           key={`w-${idx}`}
-          style={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom', marginRight: '0.26em' }}
+          style={{ display: 'inline-block', overflow: 'visible', verticalAlign: 'bottom', marginRight: '0.26em' }}
           aria-hidden="true"
         >
-          <motion.span variants={wordRevealVariants} style={{ display: 'inline-block' }}>
+          <motion.span variants={blurLiquidWordVariants} style={{ display: 'inline-block' }}>
             {word}
           </motion.span>
         </span>
@@ -210,14 +226,14 @@ export function WordReveal({
           key={`a-${idx}`}
           style={{
             display: 'inline-block',
-            overflow: 'hidden',
+            overflow: 'visible',
             verticalAlign: 'bottom',
             marginRight: idx < accentWords.length - 1 ? '0.26em' : 0,
           }}
           aria-hidden="true"
         >
           <motion.span
-            variants={wordRevealVariants}
+            variants={blurLiquidWordVariants}
             className={accentClassName}
             style={{ display: 'inline-block' }}
           >
