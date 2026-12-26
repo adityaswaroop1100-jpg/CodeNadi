@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Verbatim vertex & fragment shaders from Venom background.html (unchanged)
+// Verbatim vertex & fragment shaders from CodeNadi venom layout.html (unchanged)
 const V = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const F = `precision highp float;
-uniform vec2 R,M;uniform float T;
+uniform vec2 R,M;uniform float T,S;uniform vec2 C;
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
@@ -18,13 +18,17 @@ vec2 H(vec2 p){
  float n=no(d*4.+vec2(t*1.3,-t));
  float n2=no(d*11.-vec2(t,t*1.7));
  float reach=1.02-.6*pow(n,3.)-.25*pow(n2,4.)+.05*sin(T*.7+n*9.);
- float f=r-reach;
+ float f=r-reach-.16;
  float m=0.;
  for(int i=0;i<6;i++){float k=float(i);
   vec2 o=vec2(sin(T*(.13+k*.021)+k*2.4)*A*.85,cos(T*(.17+k*.017)+k*1.7)*.85);
   m+=blob(q,o,.045+.012*mod(k,3.));}
  m+=blob(q,M,.09);
  f+=m*.22;
+ vec2 o2=q-C;float g=atan(o2.y,o2.x+.0001);
+ vec2 dd=vec2(cos(g),sin(g));
+ float sp=pow(no(dd*3.5+vec2(T*.35,-T*.2)),3.);
+ f=max(f,(S*(.75+.75*sp)-length(o2))*1.6);
  float body=smoothstep(0.,.32,f);
  float rid=1.-abs(fb(q*3.2+w*2.5)*2.-1.);
  float h=sqrt(body)*.22+pow(rid,5.)*.07*smoothstep(.02,.2,f);
@@ -54,13 +58,25 @@ void main(){
 }`;
 
 /**
- * Full-screen WebGL venom shader background converted verbatim from Venom background.html.
- * Fixed behind all content (z-index: 0, pointer-events: none), tracks pointer on window.
- * Respects prefers-reduced-motion and falls back cleanly if WebGL is unavailable.
+ * Full-screen WebGL venom shader converted verbatim from CodeNadi venom layout.html.
+ * Renders both the flowing edge tendrils AND the living spiked centerpiece orb anchored
+ * directly to #venom-hero-orb when visible on Home.
  */
 export function VenomShaderBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(false);
   const [fallback, setFallback] = useState(false);
+  const [paused, setPaused] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (typeof document !== 'undefined') {
+      document.body.classList.toggle('venom-still', paused);
+    }
+  }, [paused]);
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -116,11 +132,8 @@ export function VenomShaderBackground() {
     const uR = gl.getUniformLocation(pr, 'R');
     const uM = gl.getUniformLocation(pr, 'M');
     const uT = gl.getUniformLocation(pr, 'T');
-
-    const prefersReduced =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const paused = prefersReduced;
+    const uC = gl.getUniformLocation(pr, 'C');
+    const uS = gl.getUniformLocation(pr, 'S');
 
     let T = 8;
     let last = 0;
@@ -128,8 +141,12 @@ export function VenomShaderBackground() {
     let my = 9;
     let x = 9;
     let y = 9;
+    let dirty = true;
     let rafId = 0;
-    let drawnOnce = false;
+
+    const onScroll = () => {
+      dirty = true;
+    };
 
     const onPointerMove = (v: PointerEvent) => {
       mx = (v.clientX * 2 - window.innerWidth) / window.innerHeight;
@@ -138,6 +155,7 @@ export function VenomShaderBackground() {
         x = mx;
         y = my;
       }
+      dirty = true;
     };
 
     const onContextLost = (e: Event) => {
@@ -146,6 +164,7 @@ export function VenomShaderBackground() {
       setFallback(true);
     };
 
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     c.addEventListener('webglcontextlost', onContextLost);
 
@@ -161,18 +180,36 @@ export function VenomShaderBackground() {
         c.height = h;
         gl.viewport(0, 0, w, h);
       }
-      if (!paused) {
+
+      const isPaused = pausedRef.current;
+      if (!isPaused) {
         T += dt;
         x += (mx - x) * 0.06;
         y += (my - y) * 0.06;
       }
-      if (!paused || resized || !drawnOnce) {
+
+      if (!isPaused || resized || dirty) {
+        dirty = false;
+        const orb = document.getElementById('venom-hero-orb');
+        if (orb) {
+          const q = orb.getBoundingClientRect();
+          gl.uniform2f(
+            uC,
+            ((q.left + q.width / 2) * 2) / window.innerHeight - window.innerWidth / window.innerHeight,
+            1 - ((q.top + q.height / 2) * 2) / window.innerHeight,
+          );
+          gl.uniform1f(uS, q.width / window.innerHeight);
+        } else {
+          // Hide centerpiece orb cleanly when navigated away from Home
+          gl.uniform2f(uC, 99, 99);
+          gl.uniform1f(uS, 0);
+        }
         gl.uniform2f(uR, w, h);
         gl.uniform2f(uM, x, y);
         gl.uniform1f(uT, T);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        drawnOnce = true;
       }
+
       rafId = requestAnimationFrame(frame);
     };
 
@@ -180,6 +217,7 @@ export function VenomShaderBackground() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointerMove);
       c.removeEventListener('webglcontextlost', onContextLost);
       if (buf) gl.deleteBuffer(buf);
@@ -205,19 +243,29 @@ export function VenomShaderBackground() {
   }
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="venom-shader-bg"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        width: '100%',
-        height: '100%',
-        display: 'block',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="venom-shader-bg"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          display: 'block',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+      <button
+        type="button"
+        className="venom-pause-btn"
+        aria-label={paused ? 'Play background animation' : 'Pause background animation'}
+        onClick={() => setPaused((p) => !p)}
+      >
+        {paused ? 'Play' : 'Pause'}
+      </button>
+    </>
   );
 }

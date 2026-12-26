@@ -4678,3 +4678,206 @@ body::after {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   CODENADI VENOM LAYOUT — FLOATING SIDEBAR, GOO PILL, ORB STAGE & CHIPS
+   Matches attached CodeNadi venom layout.html exactly.
+   ══════════════════════════════════════════════════════════════════ */
+.venom-still * {
+  animation-play-state: paused !important;
+}
+
+/* Floating glossy rounded sidebar */
+.saas-sidebar {
+  position: sticky !important;
+  top: 14px !important;
+  height: calc(100vh - 28px) !important;
+  margin: 14px 0 14px 14px !important;
+  border-radius: 30px !important;
+  background: linear-gradient(165deg, rgba(28, 18, 48, 0.92), rgba(7, 5, 12, 0.94) 45%, rgba(5, 4, 10, 0.95)) !important;
+  border: none !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.19),
+    inset -1px 0 0 rgba(224, 57, 139, 0.4),
+    0 0 40px rgba(139, 92, 246, 0.26),
+    0 20px 50px rgba(0, 0, 0, 0.78) !important;
+  overflow-y: auto;
+}
+
+/* Morphing liquid logo mark */
+.brand-mark-img {
+  border-radius: 22px 14px 24px 16px !important;
+  background: radial-gradient(circle at 30% 25%, #cbb8ff, #3b1d78 35%, #08050f 75%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  animation: vlMorph 7s ease-in-out infinite;
+}
+
+@keyframes vlMorph {
+  0%, 100% { border-radius: 22px 14px 24px 16px; }
+  50% { border-radius: 14px 26px 16px 24px; }
+}
+
+/* Gooey liquid active navigation pill */
+.nav-item {
+  height: 50px;
+  border-radius: 18px;
+  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.nav-item:hover {
+  transform: translateX(5px);
+}
+
+.nav-active-pill {
+  border-radius: 22px 14px 24px 16px !important;
+  background: linear-gradient(115deg, #7c3aed, #3a1670 45%, #8a1c5a) !important;
+  border: none !important;
+  box-shadow:
+    inset 0 3px 4px rgba(255, 255, 255, 0.34),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.6),
+    0 6px 22px rgba(139, 92, 246, 0.54) !important;
+  animation: vlMorph 5s ease-in-out infinite;
+}
+
+.nav-item.active svg {
+  stroke: #b6ff3b !important;
+  filter: drop-shadow(0 0 6px #b6ff3b);
+}
+
+.nav-count {
+  background: #e0398b !important;
+  color: #fff !important;
+  border: none !important;
+  font-weight: 600 !important;
+}
+
+/* Animated gradient headline word */
+.ms-headline-accent {
+  background: linear-gradient(100deg, #e9ddff, #8b5cf6, #e0398b, #e9ddff) 0 / 250% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  animation: vlGrad 8s linear infinite;
+}
+
+@keyframes vlGrad {
+  to { background-position: 250% 0; }
+}
+
+/* Unified Venom Hero grid matching layout mockup */
+.ms-hero-grid {
+  min-height: 500px;
+  padding: 48px !important;
+  border-radius: 28px !important;
+  background: linear-gradient(90deg, rgba(11, 8, 19, 0.88) 42%, rgba(11, 8, 19, 0) 76%) !important;
+  border: 1px solid rgba(139, 92, 246, 0.2) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Unified orb anchor stage */
+.vl-stage {
+  position: relative;
+  height: 410px;
+  width: 100%;
+}
+
+.vl-orb-anchor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 210px;
+  height: 210px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.vl-glass {
+  background: rgba(12, 9, 20, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(139, 92, 246, 0.34);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), 0 14px 30px rgba(0, 0, 0, 0.65);
+}
+
+.vl-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #f4f1fa;
+  z-index: 3;
+}
+
+.vl-chip-code {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 16px;
+  line-height: 1.5;
+}
+
+.vl-chip-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #b3abc4;
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+/* Bottom-right Pause/Play pill */
+.venom-pause-btn {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 80;
+  padding: 8px 18px;
+  border-radius: 99px;
+  border: 1px solid #8b5cf6;
+  background: rgba(11, 7, 20, 0.82);
+  backdrop-filter: blur(10px);
+  color: #f4f1fa;
+  font: 500 13px Inter, system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.venom-pause-btn:hover {
+  border-color: #b6ff3b;
+  background: rgba(25, 20, 38, 0.92);
+}
+
+.venom-pause-btn:focus-visible {
+  outline: 2px solid #b6ff3b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .saas-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    margin: 0 !important;
+    height: 100vh !important;
+    border-radius: 0 28px 28px 0 !important;
+  }
+  .ms-hero-grid {
+    padding: 24px !important;
+    min-height: 0;
+    background: rgba(11, 8, 19, 0.72) !important;
+  }
+  .vl-stage {
+    height: 310px;
+  }
+  .vl-orb-anchor {
+    width: 150px;
+    height: 150px;
+  }
+}
