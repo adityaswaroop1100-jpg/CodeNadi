@@ -1,0 +1,233 @@
+/* sidebar.css */
+.sb {
+  position: fixed;
+  inset: 12px auto 12px 12px;
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 12px 12px;
+  border-radius: 26px;
+  overflow-y: auto;
+  background: linear-gradient(170deg, #1b1030e6, #08050fee 40%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 #ffffff1f, inset 0 0 0 1px #a78bfa26, 0 20px 50px #0009;
+  color: #cbc3de;
+  font-family: "Instrument Sans", sans-serif;
+  z-index: 45;
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sb.sb-collapsed {
+  width: 74px;
+  padding: 18px 10px 12px;
+}
+
+.sb-logo {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 4px 22px;
+  font: 750 22px "Bricolage Grotesque", sans-serif;
+  color: #f6f3ff;
+}
+
+.sb-logo img {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.sb.sb-collapsed .sb-logo {
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 0 18px;
+}
+
+.sb.sb-collapsed .sb-logo img {
+  margin-right: 0;
+}
+
+.sb-brand {
+  white-space: nowrap;
+}
+
+.sb-logo span {
+  color: #c6ff5e;
+}
+
+.sb-collapse-btn {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid #a78bfa33;
+  background: #a78bfa12;
+  color: #cbc3de;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.sb.sb-collapsed .sb-collapse-btn {
+  margin-left: 0;
+}
+
+.sb-collapse-btn:hover {
+  color: #f6f3ff;
+  border-color: #c6ff5e88;
+  background: #a78bfa22;
+}
+
+.sb nav {
+  display: grid;
+  gap: 4px;
+}
+
+.sb nav button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: 500 15px "Instrument Sans", sans-serif;
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.sb.sb-collapsed nav button {
+  justify-content: center;
+  padding: 0;
+}
+
+.sb nav b {
+  font-weight: 500;
+}
+
+.sb nav button:hover {
+  color: #fff;
+  background: #a78bfa14;
+}
+
+.sb nav [aria-current] {
+  color: #fff;
+}
+
+.sb nav [aria-current] svg {
+  color: #c6ff5e;
+}
+
+.sb nav i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #8b5cf655, #f472b618);
+  box-shadow: inset 3px 0 0 #c6ff5e, inset 0 1px 0 #ffffff26;
+}
+
+.sb em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: #f472b633;
+  color: #ffb3d2;
+}
+
+.sb-pulse {
+  flex: 1;
+  min-height: 50px;
+  width: 100%;
+  fill: none;
+  stroke: #a78bfa33;
+  stroke-width: 1.5;
+}
+
+.sb-pulse .live {
+  stroke: #c6ff5e;
+  filter: drop-shadow(0 0 4px #c6ff5e);
+}
+
+.sb-note {
+  padding: 14px;
+  border-radius: 18px;
+  background: #a78bfa12;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.sb-note strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f6f3ff;
+}
+
+.sb-note p {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbc3de;
+}
+
+.sb-note button {
+  width: 100%;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid #a78bfa55;
+  background: none;
+  color: #f6f3ff;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.sb-note button:hover {
+  border-color: #c6ff5e99;
+  background: #a78bfa22;
+}
+
+.sb button:focus-visible {
+  outline: 2px solid #c6ff5e;
+  outline-offset: 2px;
+}
+
+/* Offset main content cleanly next to the fixed floating sidebar */
+.saas-frame > .saas-main {
+  margin-left: 272px;
+  width: calc(100% - 272px);
+  transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.saas-frame.is-sb-collapsed > .saas-main {
+  margin-left: 98px;
+  width: calc(100% - 98px);
+}
+
+@media (max-width: 860px) {
+  .sb {
+    inset: 0 auto 0 0;
+    height: 100vh;
+    border-radius: 0 24px 24px 0;
+    transform: translateX(-105%);
+  }
+  .sb.mobile-open {
+    transform: translateX(0);
+  }
+  .saas-frame > .saas-main,
+  .saas-frame.is-sb-collapsed > .saas-main {
+    margin-left: 0;
+    width: 100%;
+  }
+}

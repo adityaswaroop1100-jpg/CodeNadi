@@ -25,6 +25,7 @@ import { ProjectPitchPanel } from './components/ProjectPitchPanel';
 import { PulseCards } from './components/PulseCards';
 import { ScanDirectoryView } from './components/ScanDirectoryView';
 import { SecurityExtrasPanel } from './components/SecurityExtrasPanel';
+import Sidebar from './components/Sidebar';
 import { VivaPanel } from './components/VivaPanel';
 import { IsometricBadge3D } from './components/Spatial3D';
 import {
@@ -423,7 +424,7 @@ export function App() {
     <LiquidDrips />
     <VenomCursor />
     <SymbioteIntro />
-    <div className="saas-frame">
+    <div className={`saas-frame ${sidebarCollapsed ? 'is-sb-collapsed' : ''}`}>
       <AnimatePresence>
         {mobileNavOpen && (
           <motion.div
@@ -438,94 +439,17 @@ export function App() {
         )}
       </AnimatePresence>
       {/* Left Collapsible Sidebar */}
-      <aside
-        className={`saas-sidebar sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}
-        aria-label="Primary navigation"
-      >
-        <div>
-          <div className="sidebar-brand-row">
-            <div className="brand-lockup">
-              <div className="brand-mark brand-mark-img" aria-hidden="true">
-                <img src="/codenadi-icon.png" alt="" className="brand-logo-img" />
-              </div>
-              {!sidebarCollapsed && (
-                <span className="brand-name">
-                  Code<span className="brand-name-accent">Nadi</span>
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              onClick={() => setSidebarCollapsed((c) => !c)}
-            >
-              <Icon name="collapse" size={15} />
-            </button>
-          </div>
-
-          <nav className="nav-list">
-            {(
-              [
-                { id: 'home', label: 'Home', icon: 'home', badge: null },
-                { id: 'scans', label: 'Scans', icon: 'scans', badge: recentScans.length > 0 ? recentScans.length : null },
-                { id: 'playground', label: 'Playground', icon: 'playground', badge: null },
-                { id: 'quizzes', label: 'Quizzes', icon: 'quizzes', badge: currentScan ? currentScan.pulse_viva : null },
-                { id: 'learn', label: 'Learn', icon: 'learn', badge: null },
-                { id: 'settings', label: 'Settings', icon: 'settings', badge: null },
-              ] as const
-            ).map((item) => {
-              const isActive = primaryNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`nav-item ${isActive ? 'active' : ''}`}
-                  onClick={() => navTo(item.id)}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="sidebar-active-pill"
-                      className="nav-active-pill"
-                      transition={SPRING_SNAPPY}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="nav-item-left" style={{ position: 'relative', zIndex: 1 }}>
-                    <Icon name={item.icon} size={17} />
-                    {!sidebarCollapsed && <span>{item.label}</span>}
-                  </span>
-                  {!sidebarCollapsed && item.badge !== null && (
-                    <span className="nav-count" style={{ position: 'relative', zIndex: 1 }}>
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {!sidebarCollapsed && (
-          <div className="sidebar-footer-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.84rem' }}>
-              <Icon name="shield" size={14} />
-              Static-Only Engine
-            </div>
-            <p className="subtitle" style={{ fontSize: '0.76rem', marginTop: 4 }}>
-              Zero repo code execution. Cloned files &amp; test passwords are deleted after every run.
-            </p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              style={{ width: '100%', justifyContent: 'center', marginTop: 10, padding: '6px 10px', fontSize: '0.78rem' }}
-              onClick={() => setShowPrivacy((v) => !v)}
-            >
-              Privacy Policy
-            </button>
-          </div>
-        )}
-      </aside>
+      <Sidebar
+        logo="/codenadi-icon.png"
+        active={primaryNav}
+        scans={recentScans.length}
+        quizzes={currentScan ? currentScan.pulse_viva : 0}
+        collapsed={sidebarCollapsed}
+        mobileOpen={mobileNavOpen}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        onSelect={(name) => navTo(name.toLowerCase() as PrimaryNav)}
+        onPrivacy={() => setShowPrivacy((v) => !v)}
+      />
 
       {/* Main Content Column */}
       <div className="saas-main">
