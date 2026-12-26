@@ -36,19 +36,34 @@ export function ProjectOverview({ scan, graph, onNavigate }: ProjectOverviewProp
   const guessCount = scan.unresolved_guesses.length;
   const hasBackend = tables.length > 0 || auths.length > 0 || routes.some((r) => r.node_type === 'api_route');
 
+  const langBreakdown = scan.project_brief?.language_breakdown ?? [];
+
   const techItems = [
     ...scan.frameworks.map((fw) => ({
       name: fw,
       kind: 'Framework / Tool',
       purpose: TECH_PURPOSE_MAP[fw] || 'Supporting library or framework detected in package.json.',
       evidence: scan.evidence.find((e) => e.name === fw),
+      sampleFiles: [] as string[],
+      pctLabel: '',
     })),
-    ...scan.languages.map((lang) => ({
-      name: lang,
-      kind: 'Language',
-      purpose: TECH_PURPOSE_MAP[lang] || 'Source language detected in the repository.',
-      evidence: undefined,
-    })),
+    ...(langBreakdown.length > 0
+      ? langBreakdown.map((lb) => ({
+          name: lb.language,
+          kind: `Language · ${lb.percentage}%`,
+          purpose: lb.role,
+          evidence: undefined,
+          sampleFiles: lb.sample_files,
+          pctLabel: `${lb.file_count} ${lb.file_count === 1 ? 'file' : 'files'}`,
+        }))
+      : scan.languages.map((lang) => ({
+          name: lang,
+          kind: 'Language',
+          purpose: TECH_PURPOSE_MAP[lang] || 'Source language detected in the repository.',
+          evidence: undefined,
+          sampleFiles: [] as string[],
+          pctLabel: '',
+        }))),
   ];
 
   return (
@@ -66,17 +81,28 @@ export function ProjectOverview({ scan, graph, onNavigate }: ProjectOverviewProp
           {tables.length > 0 ? `${tables.length} database table(s)` : 'no database tables (client-side app)'}.
         </p>
 
-        {scan.languages.length > 0 && (
+        {(langBreakdown.length > 0 || scan.languages.length > 0) && (
           <div style={{ marginBottom: 14 }}>
             <div className="composition-bar" aria-label="Detected languages bar">
-              {scan.languages.map((lang, idx) => {
+              {(langBreakdown.length > 0
+                ? langBreakdown
+                : scan.languages.map((lang) => ({
+                    language: lang,
+                    percentage: Math.round(100 / scan.languages.length),
+                    file_count: 0,
+                  }))
+              ).map((item, idx) => {
                 const colors = ['#38bdf8', '#22c55e', '#a78bfa', '#f59e0b', '#ec4899', '#14b8a6'];
                 return (
                   <div
-                    key={lang}
-                    title={lang}
+                    key={item.language}
+                    title={
+                      item.file_count
+                        ? `${item.language}: ${item.percentage}% (${item.file_count} files)`
+                        : item.language
+                    }
                     style={{
-                      flex: 1,
+                      width: `${Math.max(item.percentage, 3)}%`,
                       background: colors[idx % colors.length],
                     }}
                   />
@@ -84,12 +110,16 @@ export function ProjectOverview({ scan, graph, onNavigate }: ProjectOverviewProp
               })}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: '0.78rem', color: 'var(--muted)' }}>
-              {scan.languages.map((lang, idx) => {
+              {(langBreakdown.length > 0
+                ? langBreakdown
+                : scan.languages.map((lang) => ({ language: lang, percentage: 0, file_count: 0 }))
+              ).map((item, idx) => {
                 const colors = ['#38bdf8', '#22c55e', '#a78bfa', '#f59e0b', '#ec4899', '#14b8a6'];
                 return (
-                  <span key={lang} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <span key={item.language} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                     <span style={{ width: 8, height: 8, borderRadius: 999, background: colors[idx % colors.length] }} />
-                    {lang}
+                    {item.language}
+                    {item.percentage > 0 ? ` (${item.percentage}%)` : ''}
                   </span>
                 );
               })}
@@ -111,6 +141,18 @@ export function ProjectOverview({ scan, graph, onNavigate }: ProjectOverviewProp
                 <div className="mono" style={{ marginTop: 6 }}>
                   Found in {item.evidence.file_path}:{item.evidence.line_number}
                 </div>
+              )}
+              {item.sampleFiles.length > 0 && (
+                <div className="fm-lang-files" style={{ marginTop: 8 }}>
+                  {item.sampleFiles.map((fp) => (
+                    <span key={fp} className="fm-file-pill mono" title={fp}>
+                      {fp}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {!item.evidence && !item.sampleFiles.length && item.pctLabel && (
+                <div className="mono" style={{ marginTop: 6 }}>{item.pctLabel}</div>
               )}
             </div>
           ))}

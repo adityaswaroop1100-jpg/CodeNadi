@@ -88,3 +88,35 @@ def test_build_project_brief_sanitizes_secrets_in_readme(tmp_path: Path) -> None
     assert "ghp_1234567890abcdef123456" not in brief.what_it_does
     assert "ghp_1234567890abcdef123456" not in brief.tagline
     assert "[REDACTED_GITHUB_TOKEN]" in brief.tagline
+
+
+
+def test_build_project_brief_language_breakdown(tmp_path: Path) -> None:
+    (tmp_path / "src" / "components").mkdir(parents=True)
+    (tmp_path / "backend" / "api").mkdir(parents=True)
+    (tmp_path / "supabase" / "migrations").mkdir(parents=True)
+
+    (tmp_path / "src" / "components" / "Board.tsx").write_text("export function Board() {}", encoding="utf-8")
+    (tmp_path / "src" / "components" / "Card.tsx").write_text("export function Card() {}", encoding="utf-8")
+    (tmp_path / "src" / "styles.css").write_text("body { color: #fff; }", encoding="utf-8")
+    (tmp_path / "backend" / "api" / "main.py").write_text("def health(): return {'ok': True}", encoding="utf-8")
+    (tmp_path / "supabase" / "migrations" / "001_init.sql").write_text("CREATE TABLE items (id int);", encoding="utf-8")
+
+    graph = SimpleNamespace(nodes=[], features=[])
+    brief = build_project_brief(
+        repo_dir=tmp_path,
+        repo_url="https://github.com/example/multi-lang",
+        languages=["TypeScript", "Python", "CSS", "SQL"],
+        frameworks=["React", "Supabase"],
+        graph_result=graph,
+    )
+
+    by_lang = {item.language: item for item in brief.language_breakdown}
+    assert set(by_lang.keys()) == {"TypeScript", "Python", "CSS", "SQL"}
+    assert by_lang["TypeScript"].file_count == 2
+    assert by_lang["TypeScript"].percentage == 40
+    assert "src/components/Board.tsx" in by_lang["TypeScript"].sample_files
+    assert by_lang["Python"].file_count == 1
+    assert "backend" in by_lang["Python"].role.lower() or "api" in by_lang["Python"].role.lower()
+    assert by_lang["SQL"].file_count == 1
+    assert "database" in by_lang["SQL"].role.lower() or "migration" in by_lang["SQL"].role.lower()

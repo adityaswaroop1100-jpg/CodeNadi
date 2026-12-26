@@ -72,6 +72,17 @@ class TechHighlight:
 
 
 @dataclass
+class LanguageRole:
+    """Which programming language is used to build what part of the project."""
+
+    language: str
+    file_count: int
+    percentage: int
+    role: str
+    sample_files: list[str] = field(default_factory=list)
+
+
+@dataclass
 class PitchSections:
     """Structured multi-part hackathon pitch tailored to the repository."""
 
@@ -91,6 +102,7 @@ class ProjectBrief:
     how_it_works: str
     pages_and_modules: list[ModuleSummary] = field(default_factory=list)
     tech_highlights: list[TechHighlight] = field(default_factory=list)
+    language_breakdown: list[LanguageRole] = field(default_factory=list)
     key_capabilities: list[str] = field(default_factory=list)
     pitch_sections: PitchSections = field(
         default_factory=lambda: PitchSections(hook="", solution="", architecture="", proof="")
@@ -275,6 +287,114 @@ def _extract_package_info(repo_dir: Path) -> tuple[str, str, dict[str, str]]:
             for k, v in section.items():
                 deps[str(k)] = str(v)
     return name, desc, deps
+
+
+def _build_language_breakdown(
+    repo_dir: Path | None,
+    languages: list[str],
+    frameworks: list[str],
+) -> list[LanguageRole]:
+    """Compute real per-language file counts, percentages, sample files, and project-specific roles."""
+    ext_map = {
+        ".ts": "TypeScript",
+        ".tsx": "TypeScript",
+        ".js": "JavaScript",
+        ".jsx": "JavaScript",
+        ".mjs": "JavaScript",
+        ".cjs": "JavaScript",
+        ".html": "HTML",
+        ".htm": "HTML",
+        ".css": "CSS",
+        ".scss": "CSS",
+        ".py": "Python",
+        ".sql": "SQL",
+    }
+    skip_dirs = {".git", "node_modules", ".next", "dist", "build", ".venv", "__pycache__"}
+    files_by_lang: dict[str, list[str]] = {}
+
+    if repo_dir and repo_dir.exists():
+        for p in repo_dir.rglob("*"):
+            if not p.is_file():
+                continue
+            rel_parts = p.relative_to(repo_dir).parts
+            if any(seg in skip_dirs for seg in rel_parts):
+                continue
+            lang = ext_map.get(p.suffix.lower())
+            if not lang:
+                continue
+            files_by_lang.setdefault(lang, []).append(p.relative_to(repo_dir).as_posix())
+
+    if not files_by_lang:
+        for lang in languages:
+            files_by_lang[lang] = []
+
+    total_files = sum(len(v) for v in files_by_lang.values()) or 1
+    is_react = any(fw in {"React", "Next.js"} for fw in frameworks)
+    breakdown: list[LanguageRole] = []
+
+    for lang, file_list in sorted(files_by_lang.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        file_list_sorted = sorted(file_list, key=lambda s: (s.count("/"), s))
+        count = len(file_list_sorted)
+        pct = max(1, round((count / total_files) * 100)) if count > 0 else 0
+
+        # Infer project-specific role from actual folder names & file types
+        folders = sorted(
+            {
+                Path(f).parts[0] if len(Path(f).parts) > 1 else ""
+                for f in file_list_sorted
+            }
+            - {""}
+        )
+        subfolders = sorted(
+            {
+                Path(f).parts[1] if len(Path(f).parts) > 2 else Path(f).parts[0]
+                for f in file_list_sorted
+                if len(Path(f).parts) > 1
+            }
+        )
+        area_hint = ", ".join(subfolders[:3] or folders[:3])
+
+        if lang == "TypeScript":
+            if is_react:
+                role = (
+                    f"Builds type-safe React components, pages, and client logic"
+                    + (f" ({area_hint})." if area_hint else ".")
+                )
+            else:
+                role = f"Implements type-safe application logic and modules" + (f" ({area_hint})." if area_hint else ".")
+        elif lang == "JavaScript":
+            if is_react:
+                role = f"Powers interactive UI components, event handlers, and frontend helpers" + (f" ({area_hint})." if area_hint else ".")
+            else:
+                role = f"Drives core client-side logic, interactive controls, and browser rendering" + (f" ({area_hint})." if area_hint else ".")
+        elif lang == "HTML":
+            role = f"Defines the main screen structure, entry pages, and interactive DOM elements."
+        elif lang == "CSS":
+            role = f"Controls the visual theme, responsive layout, colors, and animations."
+        elif lang == "Python":
+            if any("api" in f or "backend" in f or "server" in f for f in file_list_sorted):
+                role = f"Powers the backend API, data processing, and server-side logic" + (f" ({area_hint})." if area_hint else ".")
+            else:
+                role = f"Provides backend scripts, automation, or tooling" + (f" ({area_hint})." if area_hint else ".")
+        elif lang == "SQL":
+            if any("migration" in f or "supabase" in f for f in file_list_sorted):
+                role = "Defines database tables, Supabase schema migrations, and Row Level Security policies."
+            else:
+                role = "Defines relational database schema, tables, and SQL queries."
+        else:
+            role = f"Supports {lang} source files in the project."
+
+        breakdown.append(
+            LanguageRole(
+                language=lang,
+                file_count=count,
+                percentage=pct,
+                role=role,
+                sample_files=file_list_sorted[:3],
+            )
+        )
+
+    return breakdown
 
 
 def _summarize_function_action(fn_name: str) -> str:
@@ -730,6 +850,8 @@ def build_project_brief(
     )
     full_pitch = f"{hook_line}\n\n{solution_line}\n\n{arch_line}\n\n{proof_line}"
 
+    language_breakdown = _build_language_breakdown(repo_dir, languages, frameworks)
+
     return ProjectBrief(
         project_name=project_name,
         tagline=tagline,
@@ -737,6 +859,7 @@ def build_project_brief(
         how_it_works=how_it_works,
         pages_and_modules=pages_and_modules,
         tech_highlights=tech_highlights,
+        language_breakdown=language_breakdown,
         key_capabilities=key_capabilities,
         pitch_sections=pitch_sections,
         full_pitch=full_pitch,

@@ -796,6 +796,7 @@ export function App() {
                       features={currentScan.features}
                       unresolvedGuesses={currentScan.unresolved_guesses}
                       graph={currentGraph}
+                      scan={currentScan}
                     />
                   )}
                   {scanTab === 'tests' && (

@@ -247,6 +247,16 @@ class TechHighlightItem(BaseModel):
     purpose: str
 
 
+class LanguageRoleItem(BaseModel):
+    """Which language is used to build what part of the project."""
+
+    language: str
+    file_count: int
+    percentage: int
+    role: str
+    sample_files: list[str] = []
+
+
 class PitchSectionsItem(BaseModel):
     """Structured multi-part hackathon pitch."""
 
@@ -265,6 +275,7 @@ class ProjectBriefItem(BaseModel):
     how_it_works: str
     pages_and_modules: list[ModuleSummaryItem] = []
     tech_highlights: list[TechHighlightItem] = []
+    language_breakdown: list[LanguageRoleItem] = []
     key_capabilities: list[str] = []
     pitch_sections: PitchSectionsItem
     full_pitch: str = ""

@@ -35,6 +35,14 @@ export interface TechHighlight {
   purpose: string;
 }
 
+export interface LanguageRole {
+  language: string;
+  file_count: number;
+  percentage: number;
+  role: string;
+  sample_files: string[];
+}
+
 export interface PitchSections {
   hook: string;
   solution: string;
@@ -49,6 +57,7 @@ export interface ProjectBrief {
   how_it_works: string;
   pages_and_modules: ModuleSummary[];
   tech_highlights: TechHighlight[];
+  language_breakdown?: LanguageRole[];
   key_capabilities: string[];
   pitch_sections: PitchSections;
   full_pitch: string;
