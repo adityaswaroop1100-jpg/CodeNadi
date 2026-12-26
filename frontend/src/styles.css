@@ -4927,3 +4927,235 @@ body::after {
     width: min(300px, 88vw);
   }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   CODENADI TYPOGRAPHY SYSTEM (fonts, colors, spacing & readability only)
+   ══════════════════════════════════════════════════════════════════ */
+:root {
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --type-heading: #f6f3ff;
+  --type-body: #cbc3de;
+  --type-muted: #9d94b5;
+  --type-accent: #b79cff;
+  --type-cta-bg: #c6ff5e;
+  --type-cta-fg: #0d1405;
+  --type-error: #ff7aae;
+
+  /* Map existing color tokens to the new typography palette */
+  --text: var(--type-heading);
+  --muted: var(--type-muted);
+  --emerald: var(--type-cta-bg);
+  --emerald-bright: var(--type-cta-bg);
+  --rose: var(--type-error);
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.saas-sidebar,
+.nav-item {
+  font-family: var(--font-sans);
+  color: var(--type-body);
+  text-shadow: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--type-muted);
+  opacity: 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+.brand-name,
+.logo {
+  font-family: var(--font-display);
+  color: var(--type-heading);
+  font-weight: 700;
+}
+
+.brand-name {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+code,
+pre,
+.mono,
+.vl-chip,
+.ms-glass-chip,
+.ms-glass-code,
+.fm-file-pill,
+.fm-ext-badge,
+.fm-copy-loc,
+.fm-flow-node {
+  font-family: var(--font-mono);
+}
+
+/* Type Scale */
+.ms-hero-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5.5vw, 5.25rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.035em !important;
+  color: var(--type-heading) !important;
+  text-shadow: 0 6px 28px rgba(5, 4, 8, 0.72);
+  overflow: visible;
+}
+
+/* Only animated text on the site: "living line." (with descender room for g & y) */
+.ms-headline-accent {
+  background: linear-gradient(100deg, #e9ddff 0%, #a78bfa 35%, #f472b6 70%, #e9ddff 100%) 0 / 240% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  display: inline-block;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  padding-right: 0.04em;
+  text-shadow: none !important;
+  animation: cnHeadlineGrad 8s ease-in-out infinite;
+}
+
+@keyframes cnHeadlineGrad {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Soft dark gradient scrim behind hero text for >= 4.5:1 readability */
+.ms-hero-copy {
+  position: relative;
+}
+
+.ms-hero-copy::before {
+  content: '';
+  position: absolute;
+  inset: -32px -48px -32px -32px;
+  background: radial-gradient(
+    ellipse 85% 90% at 32% 50%,
+    rgba(7, 4, 15, 0.86) 0%,
+    rgba(7, 4, 15, 0.58) 58%,
+    rgba(7, 4, 15, 0) 100%
+  );
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 28px;
+}
+
+.ms-hero-lead,
+.card p,
+.subtitle {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--type-body);
+  max-width: 60ch;
+  text-shadow: none;
+}
+
+.page-hero-title,
+.card > h2,
+section > h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--type-heading);
+}
+
+.card h3,
+.workflow-card-body > div > div > div:first-child {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--type-heading);
+}
+
+/* Sentence case: remove wide-spaced uppercase labels */
+.section-tag,
+.ms-eyebrow,
+.pulse-label,
+.fm-tp-lbl {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 0.875rem !important;
+  color: var(--type-accent) !important;
+}
+
+.ms-eyebrow {
+  color: var(--type-body) !important;
+}
+
+/* Small text floor: never below 0.75rem */
+.vl-chip,
+.ms-glass-chip,
+.fm-file-pill,
+.fm-ext-badge,
+.fm-copy-loc,
+.fm-flow-node,
+.fm-lang-pct,
+.fm-trace-meta,
+.badge,
+.trust-pill,
+.scanner-step-chip,
+.kbd-hint,
+.nav-count {
+  font-size: max(0.75rem, 12px) !important;
+}
+
+/* Primary action button colors: #C6FF5E with #0D1405 text */
+.ms-btn-acid,
+.btn:not(.btn-secondary) {
+  background: var(--type-cta-bg) !important;
+  color: var(--type-cta-fg) !important;
+  border-color: var(--type-cta-bg) !important;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+/* Error text readability */
+.error-box {
+  color: var(--type-error) !important;
+  border-color: rgba(255, 122, 174, 0.42) !important;
+  background: rgba(255, 122, 174, 0.08) !important;
+}
+
+/* Muted / secondary readable contrast */
+.mono,
+.ms-tok-muted,
+.vl-chip-head {
+  color: var(--type-muted);
+}
+
+/* Respect reduced motion: static gradient on "living line." */
+@media (prefers-reduced-motion: reduce) {
+  .ms-headline-accent {
+    animation: none !important;
+    background-position: 35% 50% !important;
+  }
+}
+
+/* Mobile wrapping & descender clearance */
+@media (max-width: 600px) {
+  .ms-hero-headline {
+    line-height: 1.08 !important;
+  }
+  .ms-hero-copy::before {
+    inset: -20px -16px -20px -16px;
+  }
+  .ms-hero-lead,
+  .card p,
+  .subtitle {
+    font-size: 1rem;
+  }
+}
