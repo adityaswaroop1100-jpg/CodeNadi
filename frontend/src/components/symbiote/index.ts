@@ -6,4 +6,5 @@ export { VenomCursor } from './VenomCursor';
 export { FloatingObject, type FloatingObjectProps, type DepthLayer } from './FloatingObject';
 export { AmbientSymbioteFrame } from './AmbientSymbioteFrame';
 export { VenomShaderBackground } from './VenomShaderBackground';
+export { LivingCore } from './LivingCore';
 export { LiquidTransition, type LiquidTransitionProps } from '../motion/LiquidTransition';

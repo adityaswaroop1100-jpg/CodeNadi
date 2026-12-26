@@ -190,20 +190,9 @@ export function VenomShaderBackground() {
 
       if (!isPaused || resized || dirty) {
         dirty = false;
-        const orb = document.getElementById('venom-hero-orb');
-        if (orb) {
-          const q = orb.getBoundingClientRect();
-          gl.uniform2f(
-            uC,
-            ((q.left + q.width / 2) * 2) / window.innerHeight - window.innerWidth / window.innerHeight,
-            1 - ((q.top + q.height / 2) * 2) / window.innerHeight,
-          );
-          gl.uniform1f(uS, q.width / window.innerHeight);
-        } else {
-          // Hide centerpiece orb cleanly when navigated away from Home
-          gl.uniform2f(uC, 99, 99);
-          gl.uniform1f(uS, 0);
-        }
+        // Old hero orb disabled: LivingCore.tsx renders the 3D centerpiece now
+        gl.uniform2f(uC, 99, 99);
+        gl.uniform1f(uS, 0);
         gl.uniform2f(uR, w, h);
         gl.uniform2f(uM, x, y);
         gl.uniform1f(uT, T);
