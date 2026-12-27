@@ -73,6 +73,35 @@ export function HomeView({
     repoInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  // Parse owner/repo cleanly from pasted GitHub URLs
+  const parsedRepo = (() => {
+    const raw = repoUrl.trim();
+    if (!raw) return { valid: false, slug: null as string | null, normalized: '' };
+    const cleaned = raw.replace(/^git\+/, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+    const m = cleaned.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:\/.*)?$/i);
+    if (!m) return { valid: false, slug: null, normalized: '' };
+    return { valid: true, slug: `${m[1]}/${m[2]}`, normalized: `https://github.com/${m[1]}/${m[2]}` };
+  })();
+
+  const handlePasteClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text?.trim()) {
+        onRepoUrlChange(text.trim());
+        repoInputRef.current?.focus();
+      }
+    } catch {
+      repoInputRef.current?.focus();
+    }
+  };
+
+  const handleScannerSubmit = (e: React.FormEvent) => {
+    if (parsedRepo.valid && parsedRepo.normalized !== repoUrl.trim()) {
+      onRepoUrlChange(parsedRepo.normalized);
+    }
+    onStartScan(e);
+  };
+
   // Deduplicate recent scans by repo_url so Home shows distinct recent projects
   const uniqueRecentScans = (() => {
     const seen = new Set<string>();
@@ -143,7 +172,13 @@ export function HomeView({
         </div>
 
         <div className="ms-hero-visual">
-          <HeroIllustration />
+          <HeroIllustration
+            repoSlug={parsedRepo.slug}
+            scanning={scanning}
+            stageLabel={scanStages[activeStageIdx]}
+            elapsedSec={elapsedSec}
+            latestScan={recentScans[0] ?? null}
+          />
         </div>
       </Reveal>
 
@@ -182,35 +217,94 @@ export function HomeView({
         </div>
 
         <div className="scanner-steps-bar" aria-label="Scan progress steps">
-          <span className={`scanner-step-chip ${repoUrl.trim() ? 'done' : ''}`}>
-            {repoUrl.trim() ? '✓' : '1'} Paste GitHub URL
+          <span className={`scanner-step-chip ${parsedRepo.valid ? 'done' : repoUrl.trim() ? 'warn' : ''}`}>
+            {parsedRepo.valid ? '✓' : '1'} {parsedRepo.valid ? parsedRepo.slug : 'Paste GitHub URL'}
           </span>
           <span>→</span>
           <span className={`scanner-step-chip ${ownershipConfirmed ? 'done' : ''}`}>
             {ownershipConfirmed ? '✓' : '2'} Confirm ownership
           </span>
           <span>→</span>
-          <span className="scanner-step-chip">3 Inspect Feature Map &amp; Viva</span>
+          <span className={`scanner-step-chip ${scanning ? 'active' : ''}`}>
+            {scanning ? '●' : '3'} Inspect Feature Map &amp; Viva
+          </span>
         </div>
 
-        <form onSubmit={onStartScan} className="form-grid" style={{ position: 'relative' }}>
+        <form onSubmit={handleScannerSubmit} className="form-grid" style={{ position: 'relative' }}>
           <div className="scanner-inputs-row">
             <div>
-              <label className="subtitle" htmlFor="repo-url" style={{ color: 'var(--text)', fontWeight: 600 }}>
-                Public GitHub Repository URL *
-              </label>
-              <div className="input-with-icon" style={{ borderColor: repoUrl.trim() ? 'rgba(163, 255, 18, 0.55)' : 'rgba(139, 92, 246, 0.36)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <label className="subtitle" htmlFor="repo-url" style={{ color: 'var(--text)', fontWeight: 600 }}>
+                  Public GitHub Repository URL *
+                </label>
+                {parsedRepo.valid ? (
+                  <span className="repo-status-pill is-valid" role="status">
+                    ✓ Valid GitHub repo
+                  </span>
+                ) : repoUrl.trim() ? (
+                  <span className="repo-status-pill is-warn" role="status">
+                    Use github.com/owner/repo
+                  </span>
+                ) : null}
+              </div>
+              <div
+                className={`input-with-icon scanner-url-box ${
+                  parsedRepo.valid ? 'is-valid' : repoUrl.trim() ? 'is-warn' : ''
+                }`}
+              >
                 <Icon name="code" size={15} />
                 <input
                   ref={repoInputRef}
                   id="repo-url"
                   className="input-inner"
                   type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-invalid={Boolean(repoUrl.trim() && !parsedRepo.valid)}
                   placeholder="https://github.com/username/my-supabase-app"
                   value={repoUrl}
                   onChange={(e) => onRepoUrlChange(e.target.value)}
                   required
                 />
+                {repoUrl.trim() ? (
+                  <button
+                    type="button"
+                    className="input-action-btn"
+                    aria-label="Clear repository URL"
+                    onClick={() => {
+                      onRepoUrlChange('');
+                      repoInputRef.current?.focus();
+                    }}
+                  >
+                    ×
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="input-action-btn"
+                    aria-label="Paste GitHub URL from clipboard"
+                    onClick={handlePasteClipboard}
+                  >
+                    Paste
+                  </button>
+                )}
+              </div>
+              <div className="scanner-quick-row">
+                <span className="scanner-quick-label">Quick try:</span>
+                <button
+                  type="button"
+                  className="scanner-quick-chip"
+                  onClick={() => onRepoUrlChange('https://github.com/adityaswaroop1100-jpg/CodeNadi')}
+                >
+                  CodeNadi
+                </button>
+                <button
+                  type="button"
+                  className="scanner-quick-chip"
+                  onClick={() => onRepoUrlChange('https://github.com/adityaswaroop1100-jpg/campus-clash')}
+                >
+                  campus-clash
+                </button>
               </div>
             </div>
 
@@ -224,10 +318,27 @@ export function HomeView({
                   id="live-url"
                   className="input-inner"
                   type="text"
+                  autoComplete="off"
+                  spellCheck={false}
                   placeholder="https://my-app.vercel.app"
                   value={liveUrl}
                   onChange={(e) => onLiveUrlChange(e.target.value)}
                 />
+                {liveUrl.trim() && (
+                  <button
+                    type="button"
+                    className="input-action-btn"
+                    aria-label="Clear live site URL"
+                    onClick={() => onLiveUrlChange('')}
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+              <div className="scanner-quick-row">
+                <span className="scanner-quick-label">
+                  Optional — leave blank for static-only code trace &amp; Viva.
+                </span>
               </div>
             </div>
           </div>
@@ -237,7 +348,7 @@ export function HomeView({
               className={`ownership-box ${
                 ownershipConfirmed
                   ? 'confirmed'
-                  : repoUrl.trim()
+                  : parsedRepo.valid
                   ? 'needs-check'
                   : ''
               }`}
@@ -252,7 +363,7 @@ export function HomeView({
               </span>
             </label>
 
-            <MagneticButton className="btn btn-pill" type="submit" disabled={scanning || !ownershipConfirmed}>
+            <MagneticButton className="btn btn-pill" type="submit" disabled={scanning || !ownershipConfirmed || !parsedRepo.valid}>
               {scanning ? `Scanning… ${elapsedSec.toFixed(1)}s` : 'Scan Project →'}
             </MagneticButton>
           </div>

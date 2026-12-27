@@ -5260,3 +5260,132 @@ html {
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   HERO REPO-READING TELEMETRY & SCANNER PRECISION DETAILS
+   ══════════════════════════════════════════════════════════════════ */
+.vl-chip-active {
+  border-color: rgba(198, 255, 94, 0.72) !important;
+  box-shadow: 0 0 22px rgba(198, 255, 94, 0.18), 0 14px 28px rgba(0, 0, 0, 0.65) !important;
+}
+
+.vl-chip-line1 {
+  color: var(--type-heading, #f6f3ff);
+  max-width: 225px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vl-chip-line2 {
+  color: var(--type-muted, #9d94b5);
+  max-width: 225px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-dot-acid.is-pulsing,
+.ms-chip-dot-acid-pulse {
+  background: #c6ff5e !important;
+  box-shadow: 0 0 10px rgba(198, 255, 94, 0.9);
+  animation: cnPulseDot 1.1s ease-in-out infinite;
+}
+
+@keyframes cnPulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+}
+
+.repo-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.repo-status-pill.is-valid {
+  color: #c6ff5e;
+  background: rgba(198, 255, 94, 0.12);
+  border: 1px solid rgba(198, 255, 94, 0.36);
+}
+
+.repo-status-pill.is-warn {
+  color: #ff7aae;
+  background: rgba(255, 122, 174, 0.1);
+  border: 1px solid rgba(255, 122, 174, 0.35);
+}
+
+.scanner-url-box {
+  border-color: rgba(139, 92, 246, 0.36);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.scanner-url-box.is-valid {
+  border-color: rgba(198, 255, 94, 0.62) !important;
+  box-shadow: 0 0 0 1px rgba(198, 255, 94, 0.16);
+}
+
+.scanner-url-box.is-warn {
+  border-color: rgba(255, 122, 174, 0.6) !important;
+}
+
+.input-action-btn {
+  flex-shrink: 0;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.34);
+  color: #f6f3ff;
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.input-action-btn:hover {
+  border-color: rgba(198, 255, 94, 0.65);
+  background: rgba(198, 255, 94, 0.14);
+}
+
+.scanner-quick-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.scanner-quick-label {
+  font-size: 0.78rem;
+  color: var(--type-muted, #9d94b5);
+}
+
+.scanner-quick-chip {
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  color: #cbc3de;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.scanner-quick-chip:hover {
+  color: #c6ff5e;
+  border-color: rgba(198, 255, 94, 0.55);
+}
+
+.scanner-step-chip.warn {
+  border-color: rgba(255, 122, 174, 0.48);
+  color: #ff7aae;
+}
+
+.scanner-step-chip.active {
+  border-color: rgba(198, 255, 94, 0.6);
+  color: #c6ff5e;
+}
