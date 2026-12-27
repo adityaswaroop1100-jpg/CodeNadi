@@ -5212,3 +5212,51 @@ html {
   scrollbar-width: thin;
   scrollbar-color: var(--tint) #0a0712;
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   PERFORMANCE PASS — Eliminate stacked backdrop-filter blurs over WebGL
+   ══════════════════════════════════════════════════════════════════ */
+.card,
+.page-hero,
+.flow-row,
+.fm-lang-card,
+.fm-tp-item,
+.activity-stat-tile,
+.activity-spark-box,
+.scan-list-row,
+.pulse-card,
+.vl-glass,
+.vl-chip {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.card,
+.page-hero {
+  background: rgba(11, 7, 20, 0.74) !important;
+}
+
+.flow-row,
+.fm-lang-card,
+.fm-tp-item,
+.activity-stat-tile,
+.activity-spark-box,
+.scan-list-row,
+.pulse-card {
+  background: rgba(15, 12, 23, 0.72) !important;
+}
+
+.vl-glass,
+.vl-chip {
+  background: rgba(12, 9, 20, 0.84) !important;
+}
+
+.topbar,
+.sidebar,
+.saas-topbar.topbar,
+.saas-sidebar.sidebar,
+.sb {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}

@@ -216,7 +216,7 @@ export function LivingCore() {
 
       const s = Math.max(
         1,
-        Math.min(900, Math.round((c.clientWidth || 320) * Math.min(window.devicePixelRatio || 1, 2) * q)),
+        Math.min(380, Math.round((c.clientWidth || 280) * Math.min(window.devicePixelRatio || 1, 1.25) * q)),
       );
       const resized = c.width !== s;
       if (resized) {

@@ -143,9 +143,18 @@ export function VenomShaderBackground() {
     let y = 9;
     let dirty = true;
     let rafId = 0;
+    let tabVisible = typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true;
 
     const onScroll = () => {
       dirty = true;
+    };
+
+    const onVisibility = () => {
+      tabVisible = document.visibilityState !== 'hidden';
+      if (tabVisible && !rafId) {
+        last = 0;
+        rafId = requestAnimationFrame(frame);
+      }
     };
 
     const onPointerMove = (v: PointerEvent) => {
@@ -166,12 +175,15 @@ export function VenomShaderBackground() {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
     c.addEventListener('webglcontextlost', onContextLost);
 
     const frame = (now: number) => {
+      rafId = 0;
+      if (!tabVisible) return;
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
-      const k = Math.min(window.devicePixelRatio || 1, 1.5) * (window.innerWidth < 700 ? 0.7 : 0.85);
+      const k = window.innerWidth < 700 ? 0.42 : 0.55;
       const w = Math.round(window.innerWidth * k);
       const h = Math.round(window.innerHeight * k);
       const resized = c.width !== w || c.height !== h;
@@ -205,9 +217,10 @@ export function VenomShaderBackground() {
     rafId = requestAnimationFrame(frame);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibility);
       c.removeEventListener('webglcontextlost', onContextLost);
       if (buf) gl.deleteBuffer(buf);
       for (const s of shaders) gl.deleteShader(s);

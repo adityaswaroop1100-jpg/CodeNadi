@@ -29,11 +29,10 @@ import Sidebar from './components/Sidebar';
 import { VivaPanel } from './components/VivaPanel';
 import { IsometricBadge3D } from './components/Spatial3D';
 import {
-  GooeySvgFilter,
   LiquidTransition,
   WordReveal,
 } from './components/motion';
-import { LiquidDrips, ScrollChrome, VenomCursor, VenomShaderBackground, WebIntro } from './components/symbiote';
+import { LiquidDrips, ScrollChrome, VenomShaderBackground, WebIntro } from './components/symbiote';
 import { Icon, StatusPill } from './components/ui';
 import { SPRING_SNAPPY } from './motion/config';
 import type {
@@ -461,10 +460,8 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
     <VenomShaderBackground />
-    <GooeySvgFilter />
     <ScrollChrome />
     <LiquidDrips />
-    <VenomCursor />
     <WebIntro />
     <div className={`saas-frame ${sidebarCollapsed ? 'is-sb-collapsed' : ''}`}>
       <AnimatePresence>

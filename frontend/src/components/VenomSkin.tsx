@@ -102,6 +102,7 @@ export default function VenomSkin() {
     let my = -99;
     let ay = -99;
     let id = 0;
+    let tabVisible = typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true;
 
     const move = (e: PointerEvent) => {
       const r = box.getBoundingClientRect();
@@ -112,14 +113,21 @@ export default function VenomSkin() {
       mx = -99;
       my = -99;
     };
+    const onVisibility = () => {
+      tabVisible = document.visibilityState !== 'hidden';
+      if (tabVisible && !id) id = requestAnimationFrame(draw);
+    };
 
     box.addEventListener('pointermove', move);
     box.addEventListener('pointerleave', leave);
+    document.addEventListener('visibilitychange', onVisibility);
 
     const draw = (now: number) => {
+      id = 0;
+      if (!tabVisible) return;
       const w = box.clientWidth;
       const h = box.clientHeight;
-      const k = Math.min(window.devicePixelRatio || 1, 2);
+      const k = 0.75;
       if (w > 0 && h > 0) {
         if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) {
           c.width = Math.round(w * k);
@@ -145,9 +153,10 @@ export default function VenomSkin() {
     id = requestAnimationFrame(draw);
 
     return () => {
-      cancelAnimationFrame(id);
+      if (id) cancelAnimationFrame(id);
       box.removeEventListener('pointermove', move);
       box.removeEventListener('pointerleave', leave);
+      document.removeEventListener('visibilitychange', onVisibility);
       if (buf) gl.deleteBuffer(buf);
       for (const s of shaders) gl.deleteShader(s);
       gl.deleteProgram(pr);
