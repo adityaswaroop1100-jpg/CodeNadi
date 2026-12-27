@@ -31,9 +31,50 @@ interface Spark {
 
 type SparkList = Spark[] & { burst?: number };
 
+const dripFrag = `precision highp float;
+uniform vec2 S;uniform float T,K,O;
+float hs(float n){return fract(sin(n*91.7)*43758.5453);}
+float sm(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float D(vec2 p){
+ float d=p.y-(9.+5.*sin(p.x*.021+1.3*sin(p.x*.007))+3.*sin(p.x*.057+T*.6));
+ float gap=S.x/8.;
+ float id=floor(p.x/gap);
+ for(int j=-1;j<=1;j++){
+  float i=id+float(j),h=hs(i+3.);
+  float x=(i+.25+.5*hs(i+11.))*gap;
+  float u=fract(T*(.13+.1*h)+hs(i+29.));
+  float mx=S.y*(.06+.15*hs(i+7.));
+  float g=smoothstep(0.,.72,u),f=clamp((u-.72)/.28,0.,1.);
+  float len=mix(14.+mx*g*g,16.,smoothstep(0.,.45,f));
+  float a=clamp((p.y-6.)/len,0.,1.);
+  float w=mix(11.,mix(5.,1.6,g*(1.-f)),sin(a*2.4));
+  d=sm(d,length(p-vec2(x,6.+a*len))-w,14.);
+  float r=4.+6.*g*(.6+.4*h);
+  float by=6.+(f>0.?14.+mx+f*f*S.y*.7:len);
+  vec2 b=p-vec2(x,by);b.y*=b.y<0.?1./(1.+f*.9+g*.35):1.;
+  d=sm(d,length(b)-r*(1.-.35*f),f>.05?3.:10.);
+ }
+ return d;
+}
+float ht(float d){float a=clamp(-d/9.,0.,1.);return sqrt(a*(2.-a))*8.;}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x/K,S.y-gl_FragCoord.y/K+O);
+ float d=D(p),h=ht(d);
+ vec3 N=normalize(vec3(h-ht(D(p+vec2(.8,0))),ht(D(p+vec2(0,.8)))-h,.8));
+ vec3 r=reflect(vec3(0,0,-1),N);
+ vec3 c=vec3(.012,.006,.022);
+ c+=vec3(.55,.3,1.)*pow(max(dot(r,normalize(vec3(-.8,.2,.4))),0.),4.)*.9;
+ c+=vec3(1.,.2,.55)*pow(max(dot(r,normalize(vec3(.85,-.25,.35))),0.),6.)*.8;
+ c+=vec3(1.)*pow(max(dot(r,normalize(vec3(-.4,.55,.7))),0.),70.)*1.3;
+ c+=vec3(.6,.5,.95)*pow(1.-N.z,3.)*.45;
+ float a=smoothstep(.6,-.6,d),s=(1.-a)*exp(-max(D(p-vec2(5,8)),0.)*.18)*.45;
+ gl_FragColor=vec4(c*a,a+s);
+}`;
+
 export default function WebIntro() {
   const [show, setShow] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const dripCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const finish = () => {
     try {
@@ -453,10 +494,87 @@ export default function WebIntro() {
     build();
     id = requestAnimationFrame(frame);
 
+    // Second glossy WebGL top-edge dripping overlay (verbatim from Downloads/Web intro.html)
+    let dripId = 0;
+    const v = dripCanvasRef.current;
+    const q = v?.getContext('webgl');
+    let dripBuf: WebGLBuffer | null = null;
+    const dripShaders: WebGLShader[] = [];
+    let dripPr: WebGLProgram | null = null;
+    if (v && q) {
+      dripPr = q.createProgram();
+      let ok = Boolean(dripPr);
+      if (dripPr) {
+        for (const [type, src] of [
+          [q.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],
+          [q.FRAGMENT_SHADER, dripFrag],
+        ] as const) {
+          const s = q.createShader(type);
+          if (!s) {
+            ok = false;
+            break;
+          }
+          q.shaderSource(s, src);
+          q.compileShader(s);
+          if (!q.getShaderParameter(s, q.COMPILE_STATUS)) {
+            console.error(q.getShaderInfoLog(s));
+            ok = false;
+            break;
+          }
+          q.attachShader(dripPr, s);
+          dripShaders.push(s);
+        }
+        if (ok) {
+          q.linkProgram(dripPr);
+          ok = Boolean(q.getProgramParameter(dripPr, q.LINK_STATUS));
+        }
+      }
+      if (ok && dripPr) {
+        q.useProgram(dripPr);
+        dripBuf = q.createBuffer();
+        q.bindBuffer(q.ARRAY_BUFFER, dripBuf);
+        q.bufferData(q.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), q.STATIC_DRAW);
+        const aLoc = q.getAttribLocation(dripPr, 'a');
+        q.enableVertexAttribArray(aLoc);
+        q.vertexAttribPointer(aLoc, 2, q.FLOAT, false, 0, 0);
+        const U = (n: string) => q.getUniformLocation(dripPr!, n);
+        const uS = U('S');
+        const uT = U('T');
+        const uK = U('K');
+        const uO = U('O');
+        const drawDrip = (now: number) => {
+          dripId = requestAnimationFrame(drawDrip);
+          if (!now) return;
+          const k = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.round(window.innerWidth * k);
+          const h = Math.round(window.innerHeight * k);
+          if (v.width !== w || v.height !== h) {
+            v.width = w;
+            v.height = h;
+            q.viewport(0, 0, w, h);
+          }
+          const out = torn ? (now - t0) / 1000 - torn : 0;
+          q.uniform2f(uS, window.innerWidth, window.innerHeight);
+          q.uniform1f(uT, now / 1000);
+          q.uniform1f(uK, k);
+          q.uniform1f(uO, Math.max(0, out) * Math.max(0, out) * window.innerHeight);
+          v.style.opacity = String(Math.max(0, 1 - Math.max(0, out - 0.4) / 0.7));
+          q.drawArrays(q.TRIANGLES, 0, 3);
+        };
+        dripId = requestAnimationFrame(drawDrip);
+      }
+    }
+
     return () => {
       cancelAnimationFrame(id);
+      if (dripId) cancelAnimationFrame(dripId);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
+      if (q) {
+        if (dripBuf) q.deleteBuffer(dripBuf);
+        for (const s of dripShaders) q.deleteShader(s);
+        if (dripPr) q.deleteProgram(dripPr);
+      }
     };
   }, []);
 
@@ -472,6 +590,18 @@ export default function WebIntro() {
           width: '100%',
           height: '100%',
           touchAction: 'none',
+          display: 'block',
+        }}
+      />
+      <canvas
+        ref={dripCanvasRef}
+        aria-hidden
+        style={{
+          position: 'fixed',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          pointerEvents: 'none',
           display: 'block',
         }}
       />
