@@ -11,6 +11,7 @@ import {
   SquarePlay,
   Trophy,
 } from 'lucide-react';
+import VenomSkin from './VenomSkin';
 import './sidebar.css';
 
 const items = [
@@ -51,6 +52,7 @@ export default function Sidebar({
       className={`sb sidebar ${collapsed ? 'sb-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}
       aria-label="Primary navigation"
     >
+      <VenomSkin />
       <div className="sb-logo">
         <img src={logo} alt="" />
         {!collapsed && (
