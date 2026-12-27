@@ -11,4 +11,5 @@ export { default as LiquidDrips } from './LiquidDrips';
 export { default as ScrollChrome } from './ScrollChrome';
 export { default as VenomIntro } from './VenomIntro';
 export { default as HauntedIntro } from './HauntedIntro';
+export { default as WebIntro } from './WebIntro';
 export { LiquidTransition, type LiquidTransitionProps } from '../motion/LiquidTransition';

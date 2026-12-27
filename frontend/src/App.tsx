@@ -33,7 +33,7 @@ import {
   LiquidTransition,
   WordReveal,
 } from './components/motion';
-import { HauntedIntro, LiquidDrips, ScrollChrome, VenomCursor, VenomShaderBackground } from './components/symbiote';
+import { LiquidDrips, ScrollChrome, VenomCursor, VenomShaderBackground, WebIntro } from './components/symbiote';
 import { Icon, StatusPill } from './components/ui';
 import { SPRING_SNAPPY } from './motion/config';
 import type {
@@ -465,7 +465,7 @@ export function App() {
     <ScrollChrome />
     <LiquidDrips />
     <VenomCursor />
-    <HauntedIntro />
+    <WebIntro />
     <div className={`saas-frame ${sidebarCollapsed ? 'is-sb-collapsed' : ''}`}>
       <AnimatePresence>
         {mobileNavOpen && (
