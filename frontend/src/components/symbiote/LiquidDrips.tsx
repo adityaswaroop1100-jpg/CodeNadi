@@ -52,7 +52,7 @@ export default function LiquidDrips() {
               position: 'absolute',
               left: d.left,
               overflow: 'visible',
-              filter: 'drop-shadow(0 0 5px #8b5cf6aa)',
+              willChange: 'transform',
             }}
           >
             <motion.path
