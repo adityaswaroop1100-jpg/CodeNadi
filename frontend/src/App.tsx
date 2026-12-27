@@ -101,12 +101,28 @@ export function App() {
 
   const STORAGE_KEY = 'codenadi_recent_scans_v1';
 
+  const normalizeScan = (raw: ScanResponse): ScanResponse => ({
+    ...raw,
+    frameworks: Array.isArray(raw.frameworks) ? raw.frameworks : [],
+    languages: Array.isArray(raw.languages) ? raw.languages : [],
+    evidence: Array.isArray(raw.evidence) ? raw.evidence : [],
+    features: Array.isArray(raw.features) ? raw.features : [],
+    unresolved_guesses: Array.isArray(raw.unresolved_guesses) ? raw.unresolved_guesses : [],
+    graph_nodes: Array.isArray(raw.graph_nodes) ? raw.graph_nodes : [],
+    graph_edges: Array.isArray(raw.graph_edges) ? raw.graph_edges : [],
+    findings: Array.isArray(raw.findings) ? raw.findings : [],
+    viva_questions: Array.isArray(raw.viva_questions) ? raw.viva_questions : [],
+    pulse_verified: Number(raw.pulse_verified) || 0,
+    pulse_traced: Number(raw.pulse_traced) || 0,
+    pulse_viva: Number(raw.pulse_viva) || 0,
+  });
+
   const readCachedScans = (): ScanResponse[] => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed.filter(Boolean).map(normalizeScan) : [];
     } catch {
       return [];
     }
@@ -133,8 +149,8 @@ export function App() {
           const byId = new Map(localCached.map((c) => [c.scan_id, c]));
           const merged = remote.map((r) => {
             const cached = byId.get(r.scan_id);
-            if (!cached) return r;
-            return {
+            if (!cached) return normalizeScan(r);
+            return normalizeScan({
               ...cached,
               ...r,
               features: r.features?.length ? r.features : cached.features,
@@ -144,7 +160,7 @@ export function App() {
               graph_edges: r.graph_edges?.length ? r.graph_edges : cached.graph_edges,
               findings: r.findings?.length ? r.findings : cached.findings,
               viva_questions: r.viva_questions?.length ? r.viva_questions : cached.viva_questions,
-            };
+            });
           });
           setRecentScans(merged);
         }
@@ -180,7 +196,8 @@ export function App() {
   }, []);
 
   const loadScanDetails = async (scanId: number, targetNav: PrimaryNav = 'scans') => {
-    const cached = recentScans.find((s) => s.scan_id === scanId) || (currentScan?.scan_id === scanId ? currentScan : null);
+    const rawCached = recentScans.find((s) => s.scan_id === scanId) || (currentScan?.scan_id === scanId ? currentScan : null);
+    const cached = rawCached ? normalizeScan(rawCached) : null;
     const fallbackGraph: ScanGraphResponse | null = cached
       ? {
           scan_id: cached.scan_id,
@@ -209,10 +226,35 @@ export function App() {
       getScanFindings(scanId).catch(() => ({ findings: cached?.findings || [] })),
     ]);
     if (!scanData) return;
-    setCurrentScan(scanData);
-    if (graphData) setCurrentGraph(graphData);
-    setTestRuns(testsData.test_runs || []);
-    setFindings(findingsData.findings || scanData.findings || []);
+    const normalized = normalizeScan({
+      ...(cached || scanData),
+      ...scanData,
+      features: scanData.features?.length ? scanData.features : cached?.features || [],
+      unresolved_guesses: scanData.unresolved_guesses?.length
+        ? scanData.unresolved_guesses
+        : cached?.unresolved_guesses || [],
+      graph_nodes: scanData.graph_nodes?.length ? scanData.graph_nodes : cached?.graph_nodes || [],
+      graph_edges: scanData.graph_edges?.length ? scanData.graph_edges : cached?.graph_edges || [],
+      findings: scanData.findings?.length ? scanData.findings : cached?.findings || [],
+      viva_questions: scanData.viva_questions?.length
+        ? scanData.viva_questions
+        : cached?.viva_questions || [],
+      project_brief: scanData.project_brief ?? cached?.project_brief,
+    });
+    setCurrentScan(normalized);
+    if (graphData) {
+      setCurrentGraph({
+        ...graphData,
+        nodes: Array.isArray(graphData.nodes) ? graphData.nodes : [],
+        edges: Array.isArray(graphData.edges) ? graphData.edges : [],
+        features: Array.isArray(graphData.features) ? graphData.features : [],
+        unresolved_guesses: Array.isArray(graphData.unresolved_guesses) ? graphData.unresolved_guesses : [],
+      });
+    }
+    setTestRuns(Array.isArray(testsData?.test_runs) ? testsData.test_runs : []);
+    setFindings(
+      Array.isArray(findingsData?.findings) ? findingsData.findings : normalized.findings || [],
+    );
     if (!cached) {
       setPrimaryNav(targetNav);
       setScanTab('overview');
@@ -239,11 +281,12 @@ export function App() {
     setTestRuns([]);
     setScanning(true);
     try {
-      const scan = await createScan({
+      const rawScan = await createScan({
         repo_url: repoUrl.trim(),
         live_url: liveUrl.trim() || undefined,
         ownership_confirmed: ownershipConfirmed,
       });
+      const scan = normalizeScan(rawScan);
       setCurrentScan(scan);
       if (scan.is_supported) {
         const inlineGraph: ScanGraphResponse = {

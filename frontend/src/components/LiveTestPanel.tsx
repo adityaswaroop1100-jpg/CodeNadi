@@ -33,12 +33,14 @@ function resultBadgeClass(result: string): string {
 export function LiveTestPanel({
   scanId,
   initialLiveUrl,
-  features,
-  testRuns,
+  features = [],
+  testRuns = [],
   isRunning,
   error,
   onRunTests,
 }: LiveTestPanelProps) {
+  const safeFeatures = Array.isArray(features) ? features : [];
+  const safeTestRuns = Array.isArray(testRuns) ? testRuns : [];
   const [liveUrl, setLiveUrl] = useState(initialLiveUrl || '');
   const [testEmail, setTestEmail] = useState('');
   const [testPassword, setTestPassword] = useState('');
@@ -50,7 +52,7 @@ export function LiveTestPanel({
 
   // Default to login + all non-destructive traced flows
   useEffect(() => {
-    const defaults = features
+    const defaults = safeFeatures
       .filter((f) => !isLikelyDestructive(f))
       .map((f) => f.feature_id);
     setSelectedIds(defaults);
@@ -128,7 +130,7 @@ export function LiveTestPanel({
           </div>
         </div>
 
-        {features.length > 0 && (
+        {safeFeatures.length > 0 && (
           <div
             style={{
               padding: '12px 14px',
@@ -141,7 +143,7 @@ export function LiveTestPanel({
               Flows to test (<strong>{selectedIds.length}</strong> non-destructive flows selected):
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {features
+              {safeFeatures
                 .filter((f) => f.ui_label && f.ui_label.trim().length > 2)
                 .slice(0, 12)
                 .map((f) => {
@@ -172,9 +174,9 @@ export function LiveTestPanel({
                   );
                 })}
             </div>
-            {features.length > 12 && (
+            {safeFeatures.length > 12 && (
               <div className="subtitle" style={{ marginTop: 8, fontSize: '0.8rem' }}>
-                Showing top 12 of {features.length} traced flows (all {selectedIds.length} selected non-destructive flows run automatically).
+                Showing top 12 of {safeFeatures.length} traced flows (all {selectedIds.length} selected non-destructive flows run automatically).
               </div>
             )}
           </div>
@@ -189,10 +191,10 @@ export function LiveTestPanel({
 
       {error && <div className="error-box">{error}</div>}
 
-      {testRuns.length > 0 && (
+      {safeTestRuns.length > 0 && (
         <div>
           <h3 style={{ margin: '12px 0 8px', fontSize: '1rem' }}>Test Results</h3>
-          {testRuns.map((tr, idx) => {
+          {safeTestRuns.map((tr, idx) => {
             const shotName = tr.screenshot_path ? tr.screenshot_path.split('/').pop() : null;
             return (
               <div key={idx} className="flow-row">

@@ -10,6 +10,7 @@ interface VivaPanelProps {
 }
 
 export function VivaPanel({ scanId, fallbackQuestions = [], onVivaScored }: VivaPanelProps) {
+  const safeFallbackQuestions = Array.isArray(fallbackQuestions) ? fallbackQuestions : [];
   const [includeFreeText, setIncludeFreeText] = useState(false);
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [localFallbackMode, setLocalFallbackMode] = useState(false);
@@ -32,10 +33,10 @@ export function VivaPanel({ scanId, fallbackQuestions = [], onVivaScored }: Viva
       setAnswers({});
       setHintsShown({});
     } catch (err) {
-      if (fallbackQuestions.length > 0) {
+      if (safeFallbackQuestions.length > 0) {
         setSessionId(-1);
         setLocalFallbackMode(true);
-        setQuestions(fallbackQuestions);
+        setQuestions(safeFallbackQuestions);
         setAnswers({});
         setHintsShown({});
       } else {
@@ -53,7 +54,7 @@ export function VivaPanel({ scanId, fallbackQuestions = [], onVivaScored }: Viva
     setLoading(true);
     try {
       if (localFallbackMode || sessionId < 0) {
-        const graded = fallbackQuestions.map((q) => {
+        const graded = safeFallbackQuestions.map((q) => {
           const submitted = (answers[q.question_id] || '').trim();
           const expected = (q.correct_answer || '').trim();
           const isCorrect = submitted.length > 0 && submitted.toLowerCase() === expected.toLowerCase();

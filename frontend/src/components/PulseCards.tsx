@@ -56,7 +56,7 @@ function RadialGauge({
 }
 
 export function PulseCards({ scan }: PulseCardsProps) {
-  const total = Math.max(1, scan.features.length);
+  const total = Math.max(1, (scan.features ?? []).length);
 
   return (
     <section aria-label="Pulse numbers" className="pulse-grid">

@@ -53,7 +53,10 @@ function buildFallbackBrief(
   const components = nodes.filter((n) => n.node_type === 'component');
   const tables = nodes.filter((n) => n.node_type === 'table');
   const tableNames = Array.from(new Set(tables.map((t) => t.label).filter(Boolean)));
-  const stackList = scan.frameworks.length > 0 ? scan.frameworks : scan.languages;
+  const safeFeatures = Array.isArray(scan.features) ? scan.features : [];
+  const safeFrameworks = Array.isArray(scan.frameworks) ? scan.frameworks : [];
+  const safeLanguages = Array.isArray(scan.languages) ? scan.languages : [];
+  const stackList = safeFrameworks.length > 0 ? safeFrameworks : safeLanguages;
   const stackStr = stackList.slice(0, 4).join(', ') || 'modern web tech';
 
   const pageNodes = components.filter((c) =>
@@ -62,7 +65,7 @@ function buildFallbackBrief(
   const modPool = pageNodes.length > 0 ? pageNodes : components.slice(0, 5);
 
   const pagesAndModules = modPool.slice(0, 6).map((c) => {
-    const compFeats = scan.features.filter((f) => f.component_name === c.label);
+    const compFeats = safeFeatures.filter((f) => f.component_name === c.label);
     const traced = compFeats.filter((f) => f.evidence_label !== 'Guess');
     const actions = Array.from(
       new Set(
@@ -81,7 +84,7 @@ function buildFallbackBrief(
   });
 
   const actions = Array.from(
-    new Set(scan.features.map((f) => cleanLabel(f.ui_label)).filter(isMeaningfulLabel)),
+    new Set(safeFeatures.map((f) => cleanLabel(f.ui_label)).filter(isMeaningfulLabel)),
   ).slice(0, 6);
 
   const moduleNames = pagesAndModules.map((m) => m.name);
@@ -111,7 +114,7 @@ function buildFallbackBrief(
 
   const howItWorks = [
     `User Interface: ${components.length || 'Multiple'} components across ${routes.length || 1} route(s) handle screen rendering and user input.`,
-    `Action & Logic Flow: CodeNadi traced ${scan.pulse_traced} of ${scan.features.length} UI handlers to functions or state updates in source files.`,
+    `Action & Logic Flow: CodeNadi traced ${scan.pulse_traced} of ${safeFeatures.length} UI handlers to functions or state updates in source files.`,
     tableNames.length > 0
       ? `Data Persistence: Connected to Supabase table(s): ${tableNames.join(', ')}.`
       : 'State & Execution: User actions update live browser state without an external database.',
@@ -125,7 +128,7 @@ function buildFallbackBrief(
         : `Core ${fw} layer detected in the repository.`,
   }));
 
-  const keyCapabilities = scan.features
+  const keyCapabilities = safeFeatures
     .filter((f) => isMeaningfulLabel(f.ui_label))
     .slice(0, 5)
     .map((f) => `${cleanLabel(f.ui_label)} (${humanizeName(f.component_name || 'App')})`);
@@ -160,12 +163,14 @@ function buildFallbackBrief(
 export function ProjectPitchPanel({ scan, graph, findings }: ProjectPitchPanelProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const brief = scan.project_brief ?? buildFallbackBrief(scan, graph, findings);
+  const safeFeatures = Array.isArray(scan.features) ? scan.features : [];
+  const safeFindings = Array.isArray(findings) ? findings : [];
+  const brief = scan.project_brief ?? buildFallbackBrief(scan, graph, safeFindings);
   const nodes = graph?.nodes ?? [];
   const tables = nodes.filter((n) => n.node_type === 'table');
 
-  const tracedFeatures = scan.features.filter((f) => f.evidence_label !== 'Guess');
-  const pool = tracedFeatures.length > 0 ? tracedFeatures : scan.features;
+  const tracedFeatures = safeFeatures.filter((f) => f.evidence_label !== 'Guess');
+  const pool = tracedFeatures.length > 0 ? tracedFeatures : safeFeatures;
   const meaningful = pool.filter((f) => isMeaningfulLabel(f.ui_label));
   const seenLabels = new Set<string>();
   const topFeatures: typeof pool = [];
@@ -177,7 +182,9 @@ export function ProjectPitchPanel({ scan, graph, findings }: ProjectPitchPanelPr
     if (topFeatures.length >= 4) break;
   }
 
-  const stackNames = scan.frameworks.length > 0 ? scan.frameworks : scan.languages;
+  const safeFrameworks = Array.isArray(scan.frameworks) ? scan.frameworks : [];
+  const safeLanguages = Array.isArray(scan.languages) ? scan.languages : [];
+  const stackNames = safeFrameworks.length > 0 ? safeFrameworks : safeLanguages;
   const stackStr = stackNames.slice(0, 4).join(', ') || 'modern web tech';
 
   const copyText = async (key: string, text: string) => {
